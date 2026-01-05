@@ -8,7 +8,7 @@ User Display Utilities
 
 import discord
 from typing import Optional, Dict
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 
 def get_user_display_name(guild: discord.Guild, user_id: str, fallback_username: str) -> str:
     """
@@ -65,27 +65,33 @@ def format_downloader_info(
     # 取得最新的用戶名稱
     display_name = get_user_display_name(guild, user_id, username)
     
-    # 格式化時間戳記（只顯示日期）
-    date_str = ""
+    # 格式化時間戳記（轉換為台灣時間 UTC+8，顯示日期和時間）
+    datetime_str = ""
     if timestamp:
         try:
-            dt = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
-            date_str = dt.strftime('%Y-%m-%d')
+            # 解析 UTC 時間
+            dt_utc = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+            # 轉換為台灣時間（UTC+8）
+            taiwan_tz = timezone(timedelta(hours=8))
+            dt_taiwan = dt_utc.astimezone(taiwan_tz)
+            # 格式化為 YYYY-MM-DD HH:MM
+            datetime_str = dt_taiwan.strftime('%Y-%m-%d %H:%M')
         except:
-            date_str = timestamp[:10] if len(timestamp) >= 10 else ""
+            # 降級處理：只顯示日期
+            datetime_str = timestamp[:10] if len(timestamp) >= 10 else ""
     
     # 建立顯示文字
     if show_mention and user_id:
         # 使用 Discord mention 格式
         mention = f"<@{user_id}>"
-        if date_str:
-            return f"📥 由 {mention} 下載 ({date_str})"
+        if datetime_str:
+            return f"📥 由 {mention} 下載 ({datetime_str})"
         else:
             return f"📥 由 {mention} 下載"
     else:
         # 純文字格式
-        if date_str:
-            return f"📥 由 {display_name} 下載 ({date_str})"
+        if datetime_str:
+            return f"📥 由 {display_name} 下載 ({datetime_str})"
         else:
             return f"📥 由 {display_name} 下載"
 

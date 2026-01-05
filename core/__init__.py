@@ -40,6 +40,13 @@ from .batch_manager import (
     add_to_queue,
 )
 
+from .permission_manager import (
+    permission_manager,
+    PermissionLevel,
+    require_permission,
+    require_admin,
+)
+
 __all__ = [
     # config
     'VERSION',
@@ -73,4 +80,9 @@ __all__ = [
     'is_message_processed',
     'get_queue_size',
     'add_to_queue',
+    # permission_manager
+    'permission_manager',
+    'PermissionLevel',
+    'require_permission',
+    'require_admin',
 ]

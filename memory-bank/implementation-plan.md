@@ -149,12 +149,13 @@
 ## � Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0 - 待執行
 > 新增階層式權限管理、下載者追蹤、個人收藏列表
 
-### Step 7.1: 權限系統基礎建設
-- [ ] 建立 `core/permission_manager.py` - 權限管理類別
-- [ ] 建立 `data/permissions.json` - 權限設定檔案
-- [ ] 實作 `check_permission()` 裝飾器
-- [ ] 實作動態權限載入與儲存
-- **驗收標準**: 可透過程式碼檢查用戶是否有權限執行指令
+### Step 7.1: 權限系統基礎建設 ✅
+- [x] 建立 `core/permission_manager.py` - 權限管理類別
+- [x] 建立 `data/permissions.json` - 權限設定檔案
+- [x] 實作 `check_permission()` 裝飾器
+- [x] 實作動態權限載入與儲存
+- [x] 建立測試腳本驗證功能
+- **驗收標準**: ✅ 可透過程式碼檢查用戶是否有權限執行指令
 
 ### Step 7.2: `/setrole` 管理指令
 - [ ] 建立 `bot/commands/permission.py` 模組

@@ -2,14 +2,23 @@
 
 ## Current Focus (目前焦點)
 - 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
-  - 階層式權限管理 (admin / member)
-  - metadata.json 新增 downloaded_by 欄位
-  - `/user` 指令 - 查看個人收藏列表
-  - `/setrole` 指令 - 動態權限管理
-  - 下載者按鈕與資訊顯示
-- 📋 **待執行步驟**: Step 7.1 - 權限系統基礎建設
+  - ✅ Step 7.1 完成 - 權限系統基礎建設
+  - 📋 **待執行步驟**: Step 7.2 - `/setrole` 管理指令
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-06 完成 Step 7.1 - 權限系統基礎建設
+  - **新增檔案**:
+    - `core/permission_manager.py` - PermissionManager 類別 (單例模式)
+    - `data/permissions.json` - 權限設定檔案
+    - `test_permission.py` - 測試腳本
+  - **核心功能**:
+    - 階層式權限管理 (admin/member)
+    - 動態身分組新增/移除/重新載入
+    - `check_permission()` 權限檢查
+    - `require_permission()` 和 `require_admin()` 裝飾器
+    - 系統級指令保護 (sync, reindex, tagcmd, fixcover, cleanup, setrole)
+  - **測試結果**: ✅ 所有測試通過
+  - **修改檔案**: `core/__init__.py` - 導出權限管理器
 - [x] 2026-01-05 新增 Docker 環境同步檢查機制
   - **背景**: 模組化重構後 Dockerfile 未同步更新，導致容器啟動失敗
   - **新增規則**:

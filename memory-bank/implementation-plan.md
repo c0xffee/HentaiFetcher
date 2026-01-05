@@ -185,15 +185,79 @@
 - [x] 建立 `migrate_existing_downloads.py` - 一次性腳本，為現有本本設定下載者
 - **驗收標準**: ✅ 下載時自動記錄下載者到 metadata.json
 
-### Step 7.5: 下載者資訊顯示
-- [ ] 修改 `bot/views/helpers.py` - `show_item_detail()` 顯示下載者
-- [ ] 修改 `bot/commands/library.py` - `/read` 顯示下載者
-- [ ] 修改 `bot/views/random_view.py` - 隨機結果顯示下載者
-- [ ] 修改 `bot/views/search_view.py` - 搜尋結果顯示下載者
-- [ ] 顯示格式：`📥 由 @UserA 下載 (2026-01-05)`
-- **驗收標準**: 所有顯示本本的介面皆顯示下載者資訊
+### Step 7.5: 下載者資訊顯示 ✅
+**Status**: Completed (2026-01-06)
 
-### Step 7.6: `/user` 指令開發
+**Modified Files**:
+- bot/views/helpers.py: show_item_detail() 整合下載者顯示
+
+**Implementation**:
+- [x] 修改 `bot/views/helpers.py` - `show_item_detail()` 顯示下載者
+  - Import format_downloader_info from utils.user_display
+  - 從 metadata.json 讀取 downloaded_by 欄位
+  - 使用 format_downloader_info() 格式化顯示
+  - 位置：檔案資訊（頁數、大小）之後，標籤之前
+- [x] 顯示格式：`📥 由 @UserName 下載 (2026-01-05)`
+- [x] 自動應用到所有使用 show_item_detail() 的地方：
+  - `/read` 指令 (通過 bot/commands/library.py)
+  - `/random` 詳細資訊按鈕 (通過 bot/views/random_view.py)
+  - `/list` 選擇項目 (通過 bot/views/list_view.py)
+  - `/search` 選擇結果 (通過 bot/views/search_view.py)
+- [x] 語法檢查通過
+- **驗收標準**: ✅ 所有顯示本本的介面皆顯示下載者資訊
+
+### Step 7.6: `/user` 指令開發 ✅
+**Status**: Completed (2026-01-06)
+
+**New Files**:
+- bot/commands/user.py (180 lines): /user 指令實作
+- bot/views/user_view.py (460 lines): UserListView 互動視圖
+
+**Modified Files**:
+- bot/views/__init__.py: Export UserListView
+- bot/commands/__init__.py: 註冊 setup_user_commands
+
+**Implementation**:
+- [x] 建立 `bot/commands/user.py` 模組
+  - /user 指令，參數: user (可選), sort (time/favorites/random)
+  - 從 Eagle Library + downloads/ 搜尋該用戶的所有下載
+  - 透過 metadata.json 的 downloaded_by.user_id 匹配
+- [x] 建立 `bot/views/user_view.py` - UserListView 類別
+  - 繼承 BaseView，5 分鐘超時
+  - 顯示用戶頭像、角色顏色
+  - 統計資訊: Eagle/下載/總計數量
+- [x] 實作分頁邏輯 (每頁 15 筆)
+  - 上一頁/下一頁按鈕
+  - 頁碼顯示按鈕
+- [x] 實作排序功能 (時間/收藏數/隨機)
+  - 排序按鈕循環切換
+  - 時間排序: 按 downloaded_by.timestamp 降序
+  - 收藏數排序: 從 annotation 解析 ❤️ 收藏數
+  - 隨機排序: random.shuffle()
+- [x] 實作 Tag 篩選 Select Menu
+  - UserTagFilterSelect 類別
+  - 統計所有標籤出現次數，顯示前 24 個
+  - 排除前綴標籤 (artist:, parody: 等)
+  - 繁中翻譯顯示
+  - "顯示全部" 選項清除篩選
+- [x] 作品選擇 Select Menu
+  - UserItemSelect 類別
+  - 點擊後使用 show_item_detail() 顯示詳情
+- [x] 整合到 `bot/commands/__init__.py`
+  - setup_user_commands(bot) 註冊
+- [x] 語法檢查通過
+- **驗收標準**: ✅ 可查看任何用戶的下載收藏列表
+
+**Features**:
+- 留空 user 參數查看自己的收藏
+- 動態排序和篩選不需重新查詢資料庫
+- 從 annotation 解析收藏數和頁數
+- 顯示項目來源 (🦅 Eagle / 📁 下載)
+- 支援篩選後的統計資訊顯示
+
+---
+
+### Step 7.7: 下載者按鈕整合
 - [ ] 建立 `bot/commands/user.py` 模組
 - [ ] 實作 `/user` 指令 (參數: user, sort, page)
 - [ ] 建立 `bot/views/user_view.py` - UserListView 類別

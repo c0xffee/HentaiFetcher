@@ -16,6 +16,7 @@ from .random_view import RandomResultView
 from .download_view import DownloadCompleteView, DownloadProgressView
 from .list_view import PaginatedListView
 from .cleanup_view import CleanupConfirmView
+from .user_view import UserListView
 from .helpers import show_item_detail, send_cover_image, build_safe_pdf_url
 
 __all__ = [
@@ -28,6 +29,7 @@ __all__ = [
     'DownloadProgressView',
     'PaginatedListView',
     'CleanupConfirmView',
+    'UserListView',
     'show_item_detail',
     'send_cover_image',
     'build_safe_pdf_url',

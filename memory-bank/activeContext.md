@@ -2,10 +2,39 @@
 
 ## Current Focus (目前焦點)
 - 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
-  - ✅ Step 7.1-7.5 完成
-  - 📋 **待執行步驟**: Step 7.6 - `/user` 指令開發
+  - ✅ Step 7.1-7.6 完成
+  - 📋 **待執行步驟**: Step 7.7 - 下載者按鈕整合
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-06 完成 Step 7.6 - `/user` 指令開發
+  - **新增檔案**:
+    - `bot/commands/user.py` - /user 指令實作 (180 lines)
+    - `bot/views/user_view.py` - UserListView 互動視圖 (460 lines)
+  - **核心功能**:
+    - 查看指定用戶的下載收藏列表
+    - 支援三種排序: 時間/收藏數/隨機
+    - 分頁顯示 (每頁 15 筆)
+    - Tag 篩選功能 (顯示前 24 個最常見標籤)
+    - 作品選擇 Select Menu（點擊查看詳情）
+  - **指令參數**:
+    - `user`: 要查看的用戶 (可選，預設為自己)
+    - `sort`: 排序方式 (time/favorites/random)
+  - **資料來源**: Eagle Library + downloads/ 資料夾
+  - **篩選邏輯**: 從 metadata.json 的 downloaded_by.user_id 匹配
+  - **統計資訊**: 顯示 Eagle/下載/總計數量，當前篩選狀態
+  - **UI 特色**:
+    - 用戶頭像縮圖
+    - 用戶角色顏色作為 Embed 顏色
+    - 排序按鈕循環切換排序方式
+    - Tag 篩選下拉選單（繁中翻譯）
+  - **整合修改**:
+    - `bot/views/__init__.py`: Export UserListView
+    - `bot/commands/__init__.py`: 註冊 setup_user_commands
+
+- [x] 2026-01-06 增強時間顯示格式
+  - 下載日期顯示台灣時間（UTC+8）+ 時分
+  - 顯示格式: 2026-01-06 01:49
+
 - [x] 2026-01-06 完成 Step 7.5 - 下載者資訊顯示
   - **修改檔案**:
     - `bot/views/helpers.py` - show_item_detail() 整合下載者顯示

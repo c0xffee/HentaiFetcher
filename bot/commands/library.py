@@ -21,8 +21,8 @@ from urllib.parse import quote
 import discord
 from discord import app_commands
 
+from core import permission_manager, logger
 from core.config import (
-    logger,
     DOWNLOAD_DIR,
     PDF_WEB_BASE_URL,
 )
@@ -301,6 +301,30 @@ def setup_library_commands(bot):
                     # 計算檔案大小和頁數
                     file_size_str = ""
                     page_count = 0
+                    annotation = item.get('annotation', '')
+                    
+                    # 1. 優先從 annotation 解析頁數 (格式: 📄 頁數: 25)
+                    if annotation:
+                        import re
+                        match = re.search(r'📄 頁數: (\d+)', annotation)
+                        if match:
+                            page_count = int(match.group(1))
+                    
+                    # 2. 嘗試從 metadata.json 讀取頁數
+                    if not page_count and folder_path:
+                        try:
+                            import json
+                            metadata_path = Path(folder_path) / 'metadata.json'
+                            if metadata_path.exists():
+                                with open(metadata_path, 'r', encoding='utf-8') as f:
+                                    metadata = json.load(f)
+                                    meta_annotation = metadata.get('annotation', '')
+                                    match = re.search(r'📄 頁數: (\d+)', meta_annotation)
+                                    if match:
+                                        page_count = int(match.group(1))
+                        except Exception as e:
+                            logger.debug(f"讀取 metadata 頁數失敗: {e}")
+                    
                     if folder_path:
                         try:
                             folder = Path(folder_path)
@@ -313,10 +337,11 @@ def setup_library_commands(bot):
                                 else:
                                     file_size_str = f"{pdf_size / 1024:.0f} KB"
                             
-                            # 計算頁數 (圖片數量)
-                            image_exts = ['*.jpg', '*.jpeg', '*.png', '*.webp', '*.gif']
-                            for ext in image_exts:
-                                page_count += len(list(folder.glob(ext)))
+                            # 3. 如果還沒有頁數，從圖片數量計算
+                            if not page_count:
+                                image_exts = ['*.jpg', '*.jpeg', '*.png', '*.webp', '*.gif']
+                                for ext in image_exts:
+                                    page_count += len(list(folder.glob(ext)))
                         except Exception as e:
                             logger.debug(f"計算檔案資訊失敗: {e}")
                     
@@ -529,6 +554,13 @@ def setup_library_commands(bot):
     @bot.tree.command(name='fixcover', description='為已下載的本子補充封面')
     async def fixcover_command(interaction: discord.Interaction):
         """為已有的本子補充封面"""
+        # 檢查管理員權限
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message(
+                "❌ 此指令僅限管理員使用。", ephemeral=True
+            )
+            return
+        
         await interaction.response.defer()
         
         try:
@@ -613,6 +645,13 @@ def setup_library_commands(bot):
     @bot.tree.command(name='cleanup', description='清除 imported 資料夾中已導入 Eagle 的項目')
     async def cleanup_command(interaction: discord.Interaction):
         """清除 imported 資料夾中已導入到 Eagle 的項目"""
+        # 檢查管理員權限
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message(
+                "❌ 此指令僅限管理員使用。", ephemeral=True
+            )
+            return
+        
         await interaction.response.defer()
         
         try:
@@ -749,6 +788,13 @@ def setup_library_commands(bot):
     @bot.tree.command(name='reindex', description='重建 Eagle Library 索引')
     async def reindex_command(interaction: discord.Interaction):
         """重建 Eagle Library 索引"""
+        # 檢查管理員權限
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message(
+                "❌ 此指令僅限管理員使用。", ephemeral=True
+            )
+            return
+        
         await interaction.response.defer()
         
         try:

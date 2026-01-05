@@ -8,7 +8,7 @@
 import discord
 from discord import app_commands
 
-from core.config import logger
+from core import permission_manager, logger
 
 
 def setup_admin_commands(bot):
@@ -17,9 +17,9 @@ def setup_admin_commands(bot):
     @bot.tree.command(name='sync', description='強制同步斜線指令（管理員專用）')
     async def sync_command(interaction: discord.Interaction):
         """強制同步斜線指令到 Discord"""
-        # 檢查權限（只有管理員可以使用）
-        if not interaction.user.guild_permissions.administrator:
-            await interaction.response.send_message("❌ 此指令僅限管理員使用", ephemeral=True)
+        # 檢查權限（使用新的權限系統）
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message("❌ 此指令僅限管理員使用。", ephemeral=True)
             return
         
         await interaction.response.defer(ephemeral=True)

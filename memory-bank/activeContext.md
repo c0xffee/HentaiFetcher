@@ -4,9 +4,26 @@
 - 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
   - ✅ Step 7.1 完成 - 權限系統基礎建設
   - ✅ Step 7.2 完成 - `/setrole` 管理指令
-  - 📋 **待執行步驟**: Step 7.3 - 系統級指令權限保護
+  - ✅ Step 7.3 完成 - 系統級指令權限保護
+  - 📋 **待執行步驟**: Step 7.4 - Metadata 下載者追蹤
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-06 完成 Step 7.3 - 系統級指令權限保護
+  - **修改檔案**:
+    - `bot/commands/admin.py` - /sync 使用 permission_manager 檢查
+    - `bot/commands/library.py` - /reindex, /fixcover, /cleanup 加入權限保護
+    - `bot/commands/tag.py` - /tagcmd 所有子指令加入權限保護
+  - **保護的指令**:
+    - `/sync` - 強制同步斜線指令
+    - `/reindex` - 重建 Eagle Library 索引
+    - `/fixcover` - 補充封面
+    - `/cleanup` - 清除已導入項目
+    - `/tagcmd missing` - 查看未翻譯標籤
+    - `/tagcmd update` - 更新標籤翻譯
+    - `/tagcmd reload` - 重新載入字典
+    - `/tagcmd sync` - 同步 nhentai 計數
+  - **錯誤訊息**: 統一使用「❌ 此指令僅限管理員使用。」
+  - **實作方式**: 所有指令在開頭檢查 `permission_manager.is_admin(interaction.user)`
 - [x] 2026-01-06 完成 Step 7.2 - `/setrole` 管理指令
   - **新增檔案**:
     - `bot/commands/permission.py` - /setrole 指令群組

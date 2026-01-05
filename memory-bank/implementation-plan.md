@@ -167,14 +167,14 @@
 - [x] 建立測試腳本驗證功能
 - **驗收標準**: ✅ 可透過指令動態設定權限，設定立即生效
 
-### Step 7.3: 系統級指令權限保護
-- [ ] `/sync` - 加入 admin 權限檢查
-- [ ] `/reindex` - 加入 admin 權限檢查
-- [ ] `/tagcmd` - 加入 admin 權限檢查
-- [ ] `/fixcover` - 加入 admin 權限檢查
-- [ ] `/cleanup` - 加入 admin 權限檢查
-- [ ] 非 admin 執行時回應「❌ 此指令僅限管理員使用」
-- **驗收標準**: 一般用戶無法執行系統級指令
+### Step 7.3: 系統級指令權限保護 ✅
+- [x] `/sync` - 加入 admin 權限檢查
+- [x] `/reindex` - 加入 admin 權限檢查
+- [x] `/tagcmd` - 加入 admin 權限檢查 (missing, update, reload, sync)
+- [x] `/fixcover` - 加入 admin 權限檢查
+- [x] `/cleanup` - 加入 admin 權限檢查
+- [x] 非 admin 執行時顯示「❌ 此指令僅限管理員使用。」
+- **驗收標準**: ✅ 一般用戶無法執行系統級指令
 
 ### Step 7.4: Metadata 下載者追蹤
 - [ ] 修改 `services/metadata_service.py` - 新增 `downloaded_by` 欄位生成

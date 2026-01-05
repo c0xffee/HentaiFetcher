@@ -15,7 +15,7 @@ from discord import app_commands, ui
 from discord.ext import commands
 from typing import Optional, List
 
-from core.config import logger
+from core import permission_manager, logger
 from services.tag_translator import get_translator, fetch_nhentai_tag_count
 from services.index_service import get_all_downloads_items
 from eagle_library import EagleLibrary
@@ -320,6 +320,13 @@ class TagCommands(commands.Cog):
     @tagcmd.command(name="missing", description="查看未翻譯的標籤")
     async def tag_missing(self, interaction: discord.Interaction):
         """查看未翻譯標籤"""
+        # 檢查管理員權限
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message(
+                "❌ 此指令僅限管理員使用。", ephemeral=True
+            )
+            return
+        
         await interaction.response.defer()
         
         translator = get_translator()
@@ -353,6 +360,13 @@ class TagCommands(commands.Cog):
         chinese: str
     ):
         """更新標籤翻譯"""
+        # 檢查管理員權限
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message(
+                "❌ 此指令僅限管理員使用。", ephemeral=True
+            )
+            return
+        
         await interaction.response.defer()
         
         translator = get_translator()
@@ -367,6 +381,13 @@ class TagCommands(commands.Cog):
     @tagcmd.command(name="reload", description="重新載入標籤字典")
     async def tag_reload(self, interaction: discord.Interaction):
         """重新載入字典"""
+        # 檢查管理員權限
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message(
+                "❌ 此指令僅限管理員使用。", ephemeral=True
+            )
+            return
+        
         await interaction.response.defer()
         
         translator = get_translator()
@@ -386,6 +407,13 @@ class TagCommands(commands.Cog):
         1. 補齊 nhentai_count = 0 的 tag
         2. 重新計算 local_count
         """
+        # 檢查管理員權限
+        if not permission_manager.is_admin(interaction.user):
+            await interaction.response.send_message(
+                "❌ 此指令僅限管理員使用。", ephemeral=True
+            )
+            return
+        
         await interaction.response.defer()
         
         translator = get_translator()

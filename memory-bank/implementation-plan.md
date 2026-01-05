@@ -146,7 +146,85 @@
 
 ---
 
-## 📝 Changelog (變更日誌)
+## � Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0 - 待執行
+> 新增階層式權限管理、下載者追蹤、個人收藏列表
+
+### Step 7.1: 權限系統基礎建設
+- [ ] 建立 `core/permission_manager.py` - 權限管理類別
+- [ ] 建立 `data/permissions.json` - 權限設定檔案
+- [ ] 實作 `check_permission()` 裝飾器
+- [ ] 實作動態權限載入與儲存
+- **驗收標準**: 可透過程式碼檢查用戶是否有權限執行指令
+
+### Step 7.2: `/setrole` 管理指令
+- [ ] 建立 `bot/commands/permission.py` 模組
+- [ ] 實作 `/setrole add <level> <role>` - 新增身分組
+- [ ] 實作 `/setrole remove <level> <role>` - 移除身分組
+- [ ] 實作 `/setrole list` - 查看目前設定
+- [ ] 實作 `/setrole reload` - 重新載入設定
+- [ ] 僅 admin 可執行此指令
+- **驗收標準**: 可透過指令動態設定權限，設定立即生效
+
+### Step 7.3: 系統級指令權限保護
+- [ ] `/sync` - 加入 admin 權限檢查
+- [ ] `/reindex` - 加入 admin 權限檢查
+- [ ] `/tagcmd` - 加入 admin 權限檢查
+- [ ] `/fixcover` - 加入 admin 權限檢查
+- [ ] `/cleanup` - 加入 admin 權限檢查
+- [ ] 非 admin 執行時回應「❌ 此指令僅限管理員使用」
+- **驗收標準**: 一般用戶無法執行系統級指令
+
+### Step 7.4: Metadata 下載者追蹤
+- [ ] 修改 `services/metadata_service.py` - 新增 `downloaded_by` 欄位生成
+- [ ] 修改 `bot/commands/download.py` - `/dl` 指令傳遞用戶資訊
+- [ ] 修改 `core/download_processor.py` - 下載時檢查是否已存在 `downloaded_by`
+- [ ] 實作重複下載拒絕邏輯
+- **驗收標準**: 下載時自動記錄下載者，重複下載時拒絕
+
+### Step 7.5: 下載者資訊顯示
+- [ ] 修改 `bot/views/helpers.py` - `show_item_detail()` 顯示下載者
+- [ ] 修改 `bot/commands/library.py` - `/read` 顯示下載者
+- [ ] 修改 `bot/views/random_view.py` - 隨機結果顯示下載者
+- [ ] 修改 `bot/views/search_view.py` - 搜尋結果顯示下載者
+- [ ] 顯示格式：`📥 由 @UserA 下載 (2026-01-05)`
+- **驗收標準**: 所有顯示本本的介面皆顯示下載者資訊
+
+### Step 7.6: `/user` 指令開發
+- [ ] 建立 `bot/commands/user.py` 模組
+- [ ] 實作 `/user` 指令 (參數: user, sort, page)
+- [ ] 建立 `bot/views/user_view.py` - UserListView 類別
+- [ ] 實作分頁邏輯 (每頁 15 筆)
+- [ ] 實作排序功能 (時間/收藏數/隨機)
+- [ ] 實作 Tag 篩選 Select Menu
+- [ ] 整合到 `bot/commands/__init__.py`
+- **驗收標準**: 可查看任何用戶的下載收藏列表
+
+### Step 7.7: 下載者按鈕整合
+- [ ] 修改 `bot/views/read_view.py` - ReadDetailView 新增「下載者」按鈕
+- [ ] 按鈕格式：`👤 下載者: @UserA`
+- [ ] 點擊後執行 `/user @UserA`
+- [ ] custom_id 格式：`user_list:{user_id}`
+- **驗收標準**: 詳情頁可點擊下載者按鈕查看該用戶收藏
+
+### Step 7.8: `/help` 說明更新
+- [ ] 修改 `bot/commands/info.py` - `/help` 新增權限系統說明
+- [ ] 新增 `📋 權限系統` 區塊
+- [ ] 新增 `/user` 指令說明
+- [ ] 新增 `/setrole` 指令說明 (僅 admin 可見)
+- **驗收標準**: 幫助文件包含完整的新功能說明
+
+### Step 7.9: 整合測試與文件更新
+- [ ] 測試完整流程：設定權限 → 下載 → 查看收藏 → 點擊下載者按鈕
+- [ ] 測試權限拒絕情境
+- [ ] 測試重複下載拒絕
+- [ ] 更新 `activeContext.md` - Recent Changes
+- [ ] 更新所有步驟為 `[x]`
+- [ ] 提交 Git: `feat: implement user permission and tracking system v4.0.0`
+- **驗收標準**: 所有功能正常運作，Memory Bank 文件完整更新
+
+---
+
+## �📝 Changelog (變更日誌)
 
 ### 2026-01-05 (v3.4.0) 🔄 Modular Refactoring
 - **refactor: run.py 模組化拆分**

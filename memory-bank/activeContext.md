@@ -1,9 +1,41 @@
 # Active Context
 
 ## Current Focus (目前焦點)
-- ✅ Tag 翻譯系統完成 (feat/tag-translation 分支)
+- 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
+  - 階層式權限管理 (admin / member)
+  - metadata.json 新增 downloaded_by 欄位
+  - `/user` 指令 - 查看個人收藏列表
+  - `/setrole` 指令 - 動態權限管理
+  - 下載者按鈕與資訊顯示
+- 📋 **待執行步驟**: Step 7.1 - 權限系統基礎建設
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-05 新增 Docker 環境同步檢查機制
+  - **背景**: 模組化重構後 Dockerfile 未同步更新，導致容器啟動失敗
+  - **新增規則**:
+    - `.github/copilot-instructions.md` - Pre-Implementation Analysis 加入 Docker 檢查項目
+    - `.github/copilot-instructions.md` - 新增 `DOCKER ENVIRONMENT SYNC` 區塊
+    - `memory-bank/systemPatterns.md` - TOOL USAGE RULES 新增 Docker-Sync 規則 (#7)
+  - **觸發時機**: 新增目錄、新增依賴、修改模組結構、大型 refactor/merge
+  - **檢查清單**: Dockerfile COPY、pip install、docker-compose volumes
+- [x] 2026-01-05 修復 Docker 無法啟動問題
+  - **問題**: Dockerfile 缺少複製必要模組目錄
+  - **原因**: 模組化重構後新增了 `core/`, `services/`, `utils/`, `data/` 目錄，但 Dockerfile 未更新
+  - **修復**: 更新 Dockerfile 加入缺少的 COPY 指令
+    - 新增 `COPY core/ /app/core/`
+    - 新增 `COPY services/ /app/services/`
+    - 新增 `COPY utils/ /app/utils/`
+    - 新增 `COPY data/ /app/data/`
+  - **修改檔案**: `Dockerfile`
+- [x] 2026-01-05 頁數顯示與 favorites 排序修正
+  - **頁數修正**: 優先從 annotation/metadata 讀取頁數，不再依賴圖片掃描
+  - **修改檔案**:
+    - `bot/views/helpers.py` - 頁數計算邏輯優化
+    - `bot/commands/library.py` - /search 詳細模式頁數計算修正
+  - **排序修正**: favorites 排序確保使用整數比較
+  - **修改檔案**:
+    - `bot/views/list_view.py` - `_sort_items()` 強制轉換 int
+    - `bot/views/search_view.py` - `_sort_results()` 強制轉換 int + annotation 備援
 - [x] 2026-01-05 Tag 系統大幅增強 v3.5.2
   - **`/tag` 主指令**: 直接顯示字典 (原 `/tag list`)
   - **TagSelectMenu**: 選擇 tag 後搜尋同標籤作品

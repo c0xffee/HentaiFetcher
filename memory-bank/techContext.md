@@ -55,6 +55,37 @@
 - **Discord 文字無法變成按鈕**：訊息內的標籤文字無法直接點擊執行指令
 - **解決方案**：使用 Select Menu 下拉選單選擇 Tag 進行搜尋
 
+## Permission System Implementation (權限系統實作細節)
+
+### 使用的 Discord.py API
+```python
+# 取得用戶身分組
+interaction.user.roles  # List[discord.Role]
+role.id                 # int (身分組 ID)
+role.name              # str (身分組名稱)
+
+# 權限檢查 Decorator
+@app_commands.check(is_admin)
+async def admin_command(interaction):
+    pass
+```
+
+### 資料儲存
+- **權限設定**: `data/permissions.json`
+  ```json
+  {
+    "admin": ["123456789", "987654321"],
+    "member": ["111222333", "444555666"]
+  }
+  ```
+- **首次啟動**: 自動建立預設權限檔案 (空列表)
+- **手動編輯**: 支援直接修改 JSON 後使用 `/setrole reload` 重新載入
+
+### 無需新增依賴
+- 權限系統使用 discord.py 內建功能
+- metadata 下載者追蹤使用標準 JSON 格式
+- 所有功能皆為純 Python 實作
+
 ## Discord UI 元件規劃
 > 使用 discord.py 2.x 的 View/Button/Select 元件
 

@@ -14,6 +14,11 @@
    ```
 5. **Completion Notification**: 完成上述步驟後，告知使用者：「✅ 已更新 Memory Bank 並提交 Git。」
 6. **Help-Sync**: 🔴 **重要** - 新增或修改任何斜線指令時，**必須同步更新 `/help` 指令的說明內容**。
+7. **Docker-Sync**: 🐳 **關鍵** - 當發生以下變更時，**必須同步檢查並更新 Docker 環境文件**：
+   - 新增/刪除目錄 → 更新 `Dockerfile` 的 `COPY` 指令
+   - 新增 pip 依賴 → 更新 `Dockerfile` 的 `RUN pip install`
+   - 修改模組結構 → 確認容器內路徑 `/app/...` 正確
+   - 大型 refactor/merge → **強制執行 Docker 檢查清單**
 
 ## Architecture (系統架構)
 
@@ -143,5 +148,84 @@ HentaiFetcher/
 - **Language**: Python 3.9+
 - **Style**: PEP 8
 - **Docstring**: Google Style
+
+## Permission System (權限系統) v4.0.0
+
+### 階層式權限設計
+```python
+PERMISSION_LEVELS = {
+    "admin": {
+        "roles": [],  # Role IDs (動態設定)
+        "can_execute": ["*"],  # 所有指令
+    },
+    "member": {
+        "roles": [],  # Role IDs (動態設定)
+        "can_execute": ["dl", "search", "read", "random", "list", "user", "queue"],
+        "cannot_execute": ["sync", "reindex", "tagcmd", "fixcover", "cleanup", "setrole"],
+    },
+}
+```
+
+### 權限檢查流程
+1. **指令執行前** - 檢查用戶身分組是否在允許列表
+2. **系統級指令** - 僅 admin 可執行 (sync, reindex, tagcmd, fixcover, cleanup, setrole)
+3. **一般指令** - admin 和 member 皆可執行
+4. **無身分組用戶** - 拒絕所有操作
+
+### 動態權限設定指令
+- `/setrole add <level> <role>` - 新增身分組到權限階層
+- `/setrole remove <level> <role>` - 移除身分組
+- `/setrole list` - 查看目前權限設定
+- **儲存位置**: `data/permissions.json`
+
+### Metadata Schema Extension (下載者追蹤)
+
+**Eagle metadata.json 新增欄位**:
+```json
+{
+  "id": "432205",
+  "name": "[作品名稱]",
+  "tags": [...],
+  "url": "https://nhentai.net/g/432205",
+  "annotation": "25p | 12.5MB\n上傳時間: 2021-08-15",
+  "downloaded_by": {
+    "user_id": "123456789012345678",
+    "username": "UserDisplayName",
+    "timestamp": "2026-01-06T10:30:00Z"
+  }
+}
+```
+
+**重複下載處理**:
+- 若 `downloaded_by` 已存在 → **拒絕下載**，回應「此本已由 @UserA 下載」
+- 若 metadata.json 不存在 → **允許下載**，記錄下載者
+
+**顯示規則**:
+- 所有顯示本本的介面 (`/read`, `/random`, Select Menu, `/user`) 皆顯示「📥 由 @UserA 下載 (2026-01-05)」
+- 位置：Embed 描述區塊，標題與網址之間
+
+### `/user` 指令規格
+
+**指令格式**:
+```
+/user [user:@使用者] [sort:時間|收藏數|隨機] [page:頁碼]
+```
+
+**參數說明**:
+- `user` (可選) - Discord 用戶 mention，預設為自己
+- `sort` (可選) - 排序方式，預設為時間 (最新)
+- `page` (可選) - 頁碼，預設為 1
+
+**UI 設計**:
+- 分頁顯示 (每頁 15 筆)
+- Embed 標題：`📚 @UserA 的收藏 (共 42 本)`
+- 顯示格式與 `/list` 一致
+- 按鈕：`⬅️ 上一頁`, `➡️ 下一頁`, `⏮️ 首頁`, `⏭️ 末頁`, `🔀 隨機`, `❌ 關閉`
+- **篩選功能**: Select Menu 選擇 Tag 篩選該用戶的收藏
+
+**下載者按鈕**:
+- 所有本本詳情頁新增按鈕：`👤 下載者: @UserA`
+- 點擊後執行 `/user @UserA`
+- 功能與「同作者」按鈕類似
 - **Type Hints**: 建議使用
 - **Logging**: 使用 `logging` 模組，不用 `print`

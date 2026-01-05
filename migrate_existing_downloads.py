@@ -24,7 +24,7 @@ from core.config import DOWNLOAD_DIR, logger
 # ==================== 設定 ====================
 # Stanley 的 Discord User ID 和 Username
 # 注意：需要替換為真實的 Discord User ID
-STANLEY_USER_ID = "YOUR_DISCORD_USER_ID_HERE"  # 請替換為 Stanley 的真實 Discord User ID
+STANLEY_USER_ID = "624156551309033492"  # Stanley 的 Discord User ID
 STANLEY_USERNAME = "Stanley"
 MIGRATION_TIMESTAMP = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
 

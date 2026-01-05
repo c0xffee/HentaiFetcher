@@ -2,10 +2,30 @@
 
 ## Current Focus (目前焦點)
 - 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
-  - ✅ Step 7.1-7.4 完成
-  - 📋 **待執行步驟**: Step 7.5 - 下載者資訊顯示
+  - ✅ Step 7.1-7.5 完成
+  - 📋 **待執行步驟**: Step 7.6 - `/user` 指令開發
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-06 完成 Step 7.5 - 下載者資訊顯示
+  - **修改檔案**:
+    - `bot/views/helpers.py` - show_item_detail() 整合下載者顯示
+  - **顯示位置**: 檔案資訊（頁數、大小）之後，標籤之前
+  - **顯示格式**: `📥 由 @UserName 下載 (2026-01-05)`
+  - **功能**:
+    - 從 metadata.json 讀取 downloaded_by 欄位
+    - 使用 format_downloader_info() 格式化顯示
+    - 支援 Discord mention 格式 (<@user_id>)
+    - 自動處理用戶改名/離開伺服器情況
+  - **影響範圍**: 所有使用 show_item_detail() 的地方
+    - `/read` 指令詳情
+    - `/random` 詳細資訊按鈕
+    - `/list` 選擇項目
+    - `/search` 選擇結果
+
+- [x] 2026-01-06 執行遷移腳本
+  - 設定 Stanley User ID: 624156551309033492
+  - 成功遷移 225 個本本 (47 downloads/ + 178 Eagle Library)
+
 - [x] 2026-01-06 完成 Step 7.4 - Metadata 下載者追蹤
   - **新增檔案**:
     - `utils/user_display.py` - 用戶顯示輔助模組 (5 個函數)

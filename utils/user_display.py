@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+User Display Utilities
+=======================
+用於處理下載者資訊的動態顯示，能應對用戶改名或離開伺服器的情況
+"""
+
+import discord
+from typing import Optional, Dict
+from datetime import datetime
+
+def get_user_display_name(guild: discord.Guild, user_id: str, fallback_username: str) -> str:
+    """
+    取得用戶的顯示名稱（動態更新）
+    
+    優先從 Discord API 取得最新名稱，若用戶已離開則使用快照名稱
+    
+    Args:
+        guild: Discord Guild 物件
+        user_id: Discord User ID (字串格式)
+        fallback_username: metadata 中儲存的快照名稱
+    
+    Returns:
+        str: 用戶顯示名稱
+    """
+    try:
+        # 嘗試從伺服器取得最新的成員資訊
+        member = guild.get_member(int(user_id))
+        if member:
+            # 用戶仍在伺服器，使用最新的顯示名稱
+            return member.display_name
+        else:
+            # 用戶已離開伺服器，使用快照名稱
+            return f"{fallback_username} (已離開)"
+    except (ValueError, AttributeError):
+        # user_id 格式錯誤或其他異常，使用快照名稱
+        return fallback_username
+
+
+def format_downloader_info(
+    guild: discord.Guild,
+    downloaded_by: Optional[Dict[str, str]],
+    show_mention: bool = True
+) -> Optional[str]:
+    """
+    格式化下載者資訊為顯示文字
+    
+    Args:
+        guild: Discord Guild 物件
+        downloaded_by: metadata.json 中的 downloaded_by 欄位
+        show_mention: 是否使用 Discord mention 格式
+    
+    Returns:
+        str: 格式化的下載者資訊，例如「📥 由 @UserA 下載 (2026-01-05)」
+        None: 若沒有下載者資訊
+    """
+    if not downloaded_by:
+        return None
+    
+    user_id = downloaded_by.get('user_id', '')
+    username = downloaded_by.get('username', 'Unknown')
+    timestamp = downloaded_by.get('timestamp', '')
+    
+    # 取得最新的用戶名稱
+    display_name = get_user_display_name(guild, user_id, username)
+    
+    # 格式化時間戳記（只顯示日期）
+    date_str = ""
+    if timestamp:
+        try:
+            dt = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+            date_str = dt.strftime('%Y-%m-%d')
+        except:
+            date_str = timestamp[:10] if len(timestamp) >= 10 else ""
+    
+    # 建立顯示文字
+    if show_mention and user_id:
+        # 使用 Discord mention 格式
+        mention = f"<@{user_id}>"
+        if date_str:
+            return f"📥 由 {mention} 下載 ({date_str})"
+        else:
+            return f"📥 由 {mention} 下載"
+    else:
+        # 純文字格式
+        if date_str:
+            return f"📥 由 {display_name} 下載 ({date_str})"
+        else:
+            return f"📥 由 {display_name} 下載"
+
+
+def create_downloader_data(user: discord.Member) -> Dict[str, str]:
+    """
+    建立下載者資料結構
+    
+    Args:
+        user: Discord Member 物件
+    
+    Returns:
+        dict: downloaded_by 資料結構
+    """
+    return {
+        "user_id": str(user.id),
+        "username": user.display_name,
+        "timestamp": datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+    }
+
+
+def get_downloader_mention(user_id: str) -> str:
+    """
+    取得用戶的 Discord mention 字串
+    
+    Args:
+        user_id: Discord User ID (字串格式)
+    
+    Returns:
+        str: Discord mention 格式，例如 <@123456789>
+    """
+    return f"<@{user_id}>"

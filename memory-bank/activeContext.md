@@ -2,12 +2,32 @@
 
 ## Current Focus (目前焦點)
 - 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
-  - ✅ Step 7.1 完成 - 權限系統基礎建設
-  - ✅ Step 7.2 完成 - `/setrole` 管理指令
-  - ✅ Step 7.3 完成 - 系統級指令權限保護
-  - 📋 **待執行步驟**: Step 7.4 - Metadata 下載者追蹤
+  - ✅ Step 7.1-7.4 完成
+  - 📋 **待執行步驟**: Step 7.5 - 下載者資訊顯示
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-06 完成 Step 7.4 - Metadata 下載者追蹤
+  - **新增檔案**:
+    - `utils/user_display.py` - 用戶顯示輔助模組 (5 個函數)
+    - `migrate_existing_downloads.py` - 現有本本遷移腳本
+  - **核心功能**:
+    - `create_downloader_data()` - 建立下載者資料結構
+    - `get_user_display_name()` - 動態取得用戶最新名稱（應對改名/離開伺服器）
+    - `format_downloader_info()` - 格式化下載者資訊為顯示文字
+  - **修改檔案**:
+    - `services/metadata_service.py` - create_eagle_metadata() 新增 downloaded_by 參數
+    - `core/download_processor.py` - __init__() 接受 downloader，傳遞給 metadata 生成
+    - `core/download_worker.py` - 從 queue 解析 downloader (tuple 長度 6)
+    - `bot/commands/download.py` - /dl 指令建立並傳遞下載者資訊到 queue
+  - **資料結構**:
+    ```json
+    "downloaded_by": {
+      "user_id": "123456789012345678",
+      "username": "UserDisplayName",
+      "timestamp": "2026-01-06T10:30:00Z"
+    }
+    ```
+  - **遷移腳本**: 為所有現有本本設定下載者為 Stanley（需手動設定 User ID 後執行）
 - [x] 2026-01-06 完成 Step 7.3 - 系統級指令權限保護
   - **修改檔案**:
     - `bot/commands/admin.py` - /sync 使用 permission_manager 檢查

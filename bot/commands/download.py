@@ -17,6 +17,7 @@ from core.batch_manager import (
     init_batch,
 )
 from utils.url_parser import parse_input_to_urls
+from utils.user_display import create_downloader_data
 from services.index_service import check_already_downloaded
 
 
@@ -108,9 +109,12 @@ def setup_download_commands(bot):
             batch_id = generate_batch_id()
             init_batch(batch_id, len(new_urls), interaction.channel_id, gallery_id_list)
         
-        # 加入佇列（包含 batch_id）
+        # 建立下載者資訊 (v4.0.0)
+        downloader = create_downloader_data(interaction.user)
+        
+        # 加入佇列（包含 batch_id 和 downloader）
         for url, _ in new_urls:
-            download_queue.put((url, interaction.channel_id, None, force, batch_id))
+            download_queue.put((url, interaction.channel_id, None, force, batch_id, downloader))
         
         logger.info(f"新增 {len(new_urls)} 個下載任務 (來自: {interaction.user})" + (f" [批次: {batch_id}]" if batch_id else ""))
     

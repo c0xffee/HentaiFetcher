@@ -246,7 +246,8 @@ def create_eagle_metadata(
     url: str,
     tags: List[str],
     annotation: str = "",
-    extra_info: Optional[Dict[str, Any]] = None
+    extra_info: Optional[Dict[str, Any]] = None,
+    downloaded_by: Optional[Dict[str, str]] = None
 ) -> Dict[str, Any]:
     """
     建立 Eagle 相容的 metadata.json 內容
@@ -257,6 +258,7 @@ def create_eagle_metadata(
     - tags: 標籤列表 (Array)
     - url / website: 來源網址
     - annotation: 註釋/備註 (冗長資訊放這裡)
+    - downloaded_by: 下載者資訊 (v4.0.0 新增)
     
     Args:
         title: 漫畫標題
@@ -264,6 +266,7 @@ def create_eagle_metadata(
         tags: 標籤列表
         annotation: 基本備註
         extra_info: 額外資訊（副標題、頁數、收藏數等）
+        downloaded_by: 下載者資訊 {"user_id": "", "username": "", "timestamp": ""}
     
     Returns:
         Eagle metadata 字典
@@ -382,6 +385,10 @@ def create_eagle_metadata(
         "tags": all_tags,
         "annotation": "\n".join(annotation_lines)
     }
+    
+    # 加入下載者資訊 (v4.0.0)
+    if downloaded_by:
+        metadata["downloaded_by"] = downloaded_by
     
     return metadata
 

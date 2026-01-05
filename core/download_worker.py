@@ -57,8 +57,12 @@ class DownloadWorker(threading.Thread):
                 # (url, channel_id, status_msg_id)
                 # (url, channel_id, status_msg_id, test_mode)
                 # (url, channel_id, status_msg_id, test_mode, batch_id)
+                # (url, channel_id, status_msg_id, test_mode, batch_id, downloader)  # v4.0.0
                 batch_id = None
-                if len(task) == 5:
+                downloader = None  # v4.0.0: 下載者資訊
+                if len(task) == 6:
+                    url, channel_id, status_msg_id, test_mode, batch_id, downloader = task
+                elif len(task) == 5:
                     url, channel_id, status_msg_id, test_mode, batch_id = task
                 elif len(task) == 4:
                     url, channel_id, status_msg_id, test_mode = task
@@ -106,7 +110,7 @@ class DownloadWorker(threading.Thread):
                     continue
                 
                 # 創建下載處理器（傳入取消事件）
-                processor = DownloadProcessor(url, total_pages=pages, cancel_event=cancel_event)
+                processor = DownloadProcessor(url, total_pages=pages, cancel_event=cancel_event, downloader=downloader)
                 
                 # 啟動進度監控執行緒
                 progress_stop_event = threading.Event()

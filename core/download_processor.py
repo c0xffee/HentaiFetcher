@@ -31,7 +31,7 @@ class DownloadProcessor:
     下載處理器：負責執行 gallery-dl、轉換 PDF 並生成 metadata
     """
     
-    def __init__(self, url: str, total_pages: int = 0, message_callback=None, cancel_event: threading.Event = None):
+    def __init__(self, url: str, total_pages: int = 0, message_callback=None, cancel_event: threading.Event = None, downloader: Optional[Dict[str, str]] = None):
         """
         初始化下載處理器
         
@@ -40,11 +40,13 @@ class DownloadProcessor:
             total_pages: 預期總頁數（用於進度計算）
             message_callback: 狀態更新回調函式
             cancel_event: 取消事件（被 set 時應中止下載）
+            downloader: 下載者資訊 {"user_id": "", "username": "", "timestamp": ""}
         """
         self.url = url
         self.total_pages = total_pages
         self.message_callback = message_callback
         self.cancel_event = cancel_event
+        self.downloader = downloader  # v4.0.0: 下載者追蹤
         self.temp_path: Optional[Path] = None
         self.output_path: Optional[Path] = None
         self.last_error: str = ""
@@ -572,7 +574,8 @@ class DownloadProcessor:
                 url=metadata.get('url', self.url) if metadata else self.url,
                 tags=metadata.get('tags', []) if metadata else [],
                 annotation="",
-                extra_info=extra_info
+                extra_info=extra_info,
+                downloaded_by=self.downloader  # v4.0.0: 加入下載者資訊
             )
             
             # 確保輸出目錄存在（防止 UNC 路徑問題）

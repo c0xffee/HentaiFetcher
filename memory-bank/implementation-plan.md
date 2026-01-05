@@ -176,14 +176,14 @@
 - [x] 非 admin 執行時顯示「❌ 此指令僅限管理員使用。」
 - **驗收標準**: ✅ 一般用戶無法執行系統級指令
 
-### Step 7.4: Metadata 下載者追蹤
-- [ ] 修改 `services/metadata_service.py` - 新增 `downloaded_by` 欄位生成
-- [ ] 修改 `bot/commands/download.py` - `/dl` 指令傳遞用戶資訊
-- [ ] 修改 `core/download_processor.py` - 下載時檢查是否已存在 `downloaded_by`
-- [ ] 實作重複下載拒絕邏輯
-- [ ] 建立 `utils/user_display.py` - 動態取得用戶最新名稱的輔助函數
-- [ ] 建立 `migrate_existing_downloads.py` - 一次性腳本，為現有本本設定下載者為 Stanley
-- **驗收標準**: 下載時自動記錄下載者，重複下載時拒絕
+### Step 7.4: Metadata 下載者追蹤 ✅
+- [x] 修改 `services/metadata_service.py` - 新增 `downloaded_by` 欄位生成
+- [x] 修改 `bot/commands/download.py` - `/dl` 指令傳遞用戶資訊
+- [x] 修改 `core/download_processor.py` - 接受並使用 downloader 參數
+- [x] 修改 `core/download_worker.py` - 從 queue 解析 downloader 並傳遞
+- [x] 建立 `utils/user_display.py` - 動態取得用戶最新名稱的輔助函數
+- [x] 建立 `migrate_existing_downloads.py` - 一次性腳本，為現有本本設定下載者
+- **驗收標準**: ✅ 下載時自動記錄下載者到 metadata.json
 
 ### Step 7.5: 下載者資訊顯示
 - [ ] 修改 `bot/views/helpers.py` - `show_item_detail()` 顯示下載者

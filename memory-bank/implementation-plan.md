@@ -157,14 +157,15 @@
 - [x] 建立測試腳本驗證功能
 - **驗收標準**: ✅ 可透過程式碼檢查用戶是否有權限執行指令
 
-### Step 7.2: `/setrole` 管理指令
-- [ ] 建立 `bot/commands/permission.py` 模組
-- [ ] 實作 `/setrole add <level> <role>` - 新增身分組
-- [ ] 實作 `/setrole remove <level> <role>` - 移除身分組
-- [ ] 實作 `/setrole list` - 查看目前設定
-- [ ] 實作 `/setrole reload` - 重新載入設定
-- [ ] 僅 admin 可執行此指令
-- **驗收標準**: 可透過指令動態設定權限，設定立即生效
+### Step 7.2: `/setrole` 管理指令 ✅
+- [x] 建立 `bot/commands/permission.py` 模組
+- [x] 實作 `/setrole add <level> <role>` - 新增身分組
+- [x] 實作 `/setrole remove <level> <role>` - 移除身分組
+- [x] 實作 `/setrole list` - 查看目前設定
+- [x] 實作 `/setrole reload` - 重新載入設定
+- [x] 僅 admin 可執行此指令
+- [x] 建立測試腳本驗證功能
+- **驗收標準**: ✅ 可透過指令動態設定權限，設定立即生效
 
 ### Step 7.3: 系統級指令權限保護
 - [ ] `/sync` - 加入 admin 權限檢查

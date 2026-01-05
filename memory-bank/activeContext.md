@@ -3,9 +3,27 @@
 ## Current Focus (目前焦點)
 - 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
   - ✅ Step 7.1 完成 - 權限系統基礎建設
-  - 📋 **待執行步驟**: Step 7.2 - `/setrole` 管理指令
+  - ✅ Step 7.2 完成 - `/setrole` 管理指令
+  - 📋 **待執行步驟**: Step 7.3 - 系統級指令權限保護
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-06 完成 Step 7.2 - `/setrole` 管理指令
+  - **新增檔案**:
+    - `bot/commands/permission.py` - /setrole 指令群組
+    - `test_setrole.py` - 測試腳本
+  - **指令實作**:
+    - `/setrole add <level> <role>` - 新增身分組到權限等級
+    - `/setrole remove <level> <role>` - 從權限等級移除身分組
+    - `/setrole list` - 查看目前權限設定 (Embed 顯示)
+    - `/setrole reload` - 重新載入權限設定檔案
+  - **特性**:
+    - 僅 admin 可執行
+    - 使用 app_commands.Choice 提供友善的權限等級選擇
+    - Discord Role 參數自動完成
+    - 完整的錯誤處理與訊息回饋
+    - 即時生效，無需重啟 Bot
+  - **測試結果**: ✅ 所有測試通過
+  - **修改檔案**: `bot/commands/__init__.py` - 整合 setup_permission_commands
 - [x] 2026-01-06 完成 Step 7.1 - 權限系統基礎建設
   - **新增檔案**:
     - `core/permission_manager.py` - PermissionManager 類別 (單例模式)

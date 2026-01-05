@@ -13,6 +13,7 @@ from bot.commands.download import setup_download_commands
 from bot.commands.info import setup_info_commands
 from bot.commands.library import setup_library_commands
 from bot.commands.admin import setup_admin_commands
+from bot.commands.permission import setup_permission_commands
 from bot.commands.tag import TagCommands
 
 
@@ -28,6 +29,7 @@ def setup_commands(bot):
     setup_info_commands(bot)
     setup_library_commands(bot)
     setup_admin_commands(bot)
+    setup_permission_commands(bot)
 
 
 async def setup_cogs(bot):

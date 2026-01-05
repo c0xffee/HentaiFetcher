@@ -181,6 +181,8 @@
 - [ ] 修改 `bot/commands/download.py` - `/dl` 指令傳遞用戶資訊
 - [ ] 修改 `core/download_processor.py` - 下載時檢查是否已存在 `downloaded_by`
 - [ ] 實作重複下載拒絕邏輯
+- [ ] 建立 `utils/user_display.py` - 動態取得用戶最新名稱的輔助函數
+- [ ] 建立 `migrate_existing_downloads.py` - 一次性腳本，為現有本本設定下載者為 Stanley
 - **驗收標準**: 下載時自動記錄下載者，重複下載時拒絕
 
 ### Step 7.5: 下載者資訊顯示

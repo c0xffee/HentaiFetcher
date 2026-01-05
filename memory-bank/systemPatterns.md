@@ -196,6 +196,14 @@ PERMISSION_LEVELS = {
 }
 ```
 
+**用戶資訊設計原則**:
+- **儲存 user_id (不可變)**: Discord User ID 是永久不變的唯一識別碼
+- **儲存 username (快照)**: 記錄下載當時的用戶名稱
+- **顯示時動態更新**: 從 Discord API 取得最新的用戶名稱顯示
+  - 若用戶仍在伺服器 → 顯示最新名稱 (`interaction.guild.get_member(user_id).display_name`)
+  - 若用戶已離開伺服器 → 顯示 metadata 中的快照名稱
+  - 格式：`@CurrentUsername` 或 `@SnapshotUsername (已離開)`
+
 **重複下載處理**:
 - 若 `downloaded_by` 已存在 → **拒絕下載**，回應「此本已由 @UserA 下載」
 - 若 metadata.json 不存在 → **允許下載**，記錄下載者
@@ -203,6 +211,10 @@ PERMISSION_LEVELS = {
 **顯示規則**:
 - 所有顯示本本的介面 (`/read`, `/random`, Select Menu, `/user`) 皆顯示「📥 由 @UserA 下載 (2026-01-05)」
 - 位置：Embed 描述區塊，標題與網址之間
+
+**現有本本處理**:
+- **初始設定**: 所有 downloads/ 和 Eagle Library 中現有的本本，需設定下載者為 **Stanley** (Discord User: stanley.x_x)
+- **實作方式**: 建立一次性腳本 `migrate_existing_downloads.py`，掃描所有 metadata.json 並補充 `downloaded_by` 欄位
 
 ### `/user` 指令規格
 

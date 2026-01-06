@@ -127,6 +127,8 @@ class ReadDetailView(BaseView):
         parodies: List[str] = None,
         characters: List[str] = None,
         other_tags: List[str] = None,
+        downloaded_by: dict = None,
+        guild: discord.Guild = None,
         *,
         timeout: float = TIMEOUT_SECONDS
     ):
@@ -140,6 +142,8 @@ class ReadDetailView(BaseView):
         self.parodies = parodies or []
         self.characters = characters or []
         self.other_tags = other_tags or []
+        self.downloaded_by = downloaded_by
+        self.guild = guild
         
         # Row 0: 主要按鈕
         # 開啟 PDF 按鈕 (Link Button) - 檢查 URL 長度
@@ -179,8 +183,12 @@ class ReadDetailView(BaseView):
         if self.other_tags:
             self.add_item(TagSelectMenu(self.other_tags))
         
-        # Row 3: 其他操作 (移除重新下載按鈕)
+        # Row 3: 其他操作
         self.add_item(RandomButton())
+        
+        # 下載者按鈕（如果有下載者資訊）
+        if self.downloaded_by and self.guild:
+            self.add_item(DownloaderButton(self.downloaded_by, self.guild))
 
 
 class ArtistSearchButton(ui.Button):
@@ -417,3 +425,170 @@ class RandomButton(ui.Button):
         except Exception as e:
             logger.error(f"隨機一本失敗: {e}", exc_info=True)
             await interaction.followup.send(f"❌ 操作失敗: {e}", ephemeral=True)
+
+
+class DownloaderButton(ui.Button):
+    """下載者按鈕 - 點擊查看該用戶的收藏"""
+    
+    def __init__(self, downloaded_by: dict, guild: discord.Guild):
+        self.downloaded_by = downloaded_by
+        self.guild = guild
+        
+        # 取得用戶資訊
+        user_id = downloaded_by.get('user_id', '')
+        username = downloaded_by.get('username', 'Unknown')
+        
+        # 取得最新的用戶名稱
+        from utils.user_display import get_user_display_name
+        display_name = get_user_display_name(guild, user_id, username)
+        
+        # 按鈕標籤（截斷過長的名稱）
+        label = f"👤 下載者: {display_name[:15]}"
+        
+        super().__init__(
+            label=label,
+            style=discord.ButtonStyle.secondary,
+            custom_id=f"user_list:{user_id}",
+            row=3
+        )
+    
+    async def callback(self, interaction: discord.Interaction):
+        """點擊按鈕後顯示該用戶的收藏列表"""
+        await interaction.response.defer()
+        
+        try:
+            user_id = self.downloaded_by.get('user_id', '')
+            
+            if not user_id:
+                await interaction.followup.send("❌ 無法取得下載者資訊", ephemeral=True)
+                return
+            
+            # 取得用戶物件
+            try:
+                user_id_int = int(user_id)
+                user = await interaction.client.fetch_user(user_id_int)
+            except:
+                await interaction.followup.send("❌ 找不到該用戶", ephemeral=True)
+                return
+            
+            # 調用 /user 指令的邏輯
+            from pathlib import Path
+            from eagle_library import EagleLibrary
+            from bot.views import UserListView
+            import json
+            import re
+            from core.config import DOWNLOAD_DIR
+            
+            # 收集該用戶下載的所有項目
+            user_items = []
+            
+            # 1. 從 Eagle Library 搜尋
+            try:
+                eagle = EagleLibrary()
+                eagle_items = eagle.get_all_items()
+                
+                for item in eagle_items:
+                    folder_path = item.get('folder_path', '')
+                    if folder_path:
+                        metadata_path = Path(folder_path) / 'metadata.json'
+                        if metadata_path.exists():
+                            try:
+                                with open(metadata_path, 'r', encoding='utf-8') as f:
+                                    metadata = json.load(f)
+                                    item_downloaded_by = metadata.get('downloaded_by', {})
+                                    if item_downloaded_by.get('user_id') == user_id:
+                                        item_data = {
+                                            'nhentai_id': item.get('nhentai_id', ''),
+                                            'title': metadata.get('name', item.get('title', '')),
+                                            'source': 'eagle',
+                                            'folder_path': folder_path,
+                                            'web_url': item.get('web_url', ''),
+                                            'tags': metadata.get('tags', []),
+                                            'annotation': metadata.get('annotation', ''),
+                                            'downloaded_by': item_downloaded_by,
+                                            'favorites': 0
+                                        }
+                                        
+                                        # 從 annotation 解析收藏數
+                                        annotation = item_data['annotation']
+                                        if annotation:
+                                            match = re.search(r'❤️ 收藏數: (\d+)', annotation)
+                                            if match:
+                                                item_data['favorites'] = int(match.group(1))
+                                        
+                                        user_items.append(item_data)
+                            except Exception as e:
+                                logger.debug(f"讀取 Eagle metadata 失敗: {e}")
+            except Exception as e:
+                logger.debug(f"Eagle Library 搜尋失敗: {e}")
+            
+            # 2. 從 downloads/ 資料夾搜尋
+            if DOWNLOAD_DIR.exists():
+                for folder in DOWNLOAD_DIR.iterdir():
+                    if not folder.is_dir():
+                        continue
+                    
+                    metadata_path = folder / 'metadata.json'
+                    if metadata_path.exists():
+                        try:
+                            with open(metadata_path, 'r', encoding='utf-8') as f:
+                                metadata = json.load(f)
+                                item_downloaded_by = metadata.get('downloaded_by', {})
+                                
+                                if item_downloaded_by.get('user_id') == user_id:
+                                    nhentai_id = metadata.get('gallery_id', '')
+                                    if not nhentai_id:
+                                        url = metadata.get('url', '')
+                                        match = re.search(r'/g/(\d+)', url)
+                                        if match:
+                                            nhentai_id = match.group(1)
+                                    
+                                    # 避免重複
+                                    if not any(item['nhentai_id'] == nhentai_id for item in user_items):
+                                        item_data = {
+                                            'nhentai_id': nhentai_id,
+                                            'title': metadata.get('name', folder.name),
+                                            'source': 'downloads',
+                                            'folder_path': str(folder),
+                                            'web_url': '',
+                                            'tags': metadata.get('tags', []),
+                                            'annotation': metadata.get('annotation', ''),
+                                            'downloaded_by': item_downloaded_by,
+                                            'favorites': 0
+                                        }
+                                        
+                                        # 從 annotation 解析收藏數
+                                        annotation = item_data['annotation']
+                                        if annotation:
+                                            match = re.search(r'❤️ 收藏數: (\d+)', annotation)
+                                            if match:
+                                                item_data['favorites'] = int(match.group(1))
+                                        
+                                        user_items.append(item_data)
+                        except Exception as e:
+                            logger.debug(f"讀取 downloads metadata 失敗: {e}")
+            
+            # 檢查結果
+            if not user_items:
+                username = self.downloaded_by.get('username', 'Unknown')
+                await interaction.followup.send(
+                    f"📂 {username} 沒有其他下載記錄",
+                    ephemeral=True
+                )
+                return
+            
+            # 建立 View 並顯示
+            view = UserListView(
+                user=user,
+                items=user_items,
+                sort_mode='time',
+                requester_id=interaction.user.id
+            )
+            
+            embed = view.get_embed()
+            await interaction.followup.send(embed=embed, view=view)
+            
+        except Exception as e:
+            logger.error(f"下載者按鈕錯誤: {e}", exc_info=True)
+            await interaction.followup.send(f"❌ 操作失敗: {str(e)}", ephemeral=True)
+

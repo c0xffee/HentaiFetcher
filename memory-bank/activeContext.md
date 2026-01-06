@@ -2,10 +2,31 @@
 
 ## Current Focus (目前焦點)
 - 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
-  - ✅ Step 7.1-7.6 完成
-  - 📋 **待執行步驟**: Step 7.7 - 下載者按鈕整合
+  - ✅ Step 7.1-7.7 完成
+  - 📋 **待執行步驟**: Step 7.8 - `/help` 說明更新
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-06 完成 Step 7.7 - 下載者按鈕整合
+  - **修改檔案**:
+    - `bot/views/read_view.py`:
+      - ReadDetailView.__init__(): 新增 downloaded_by 和 guild 參數
+      - 在 Row 3 加入 DownloaderButton（如果有下載者資訊）
+      - 新增 DownloaderButton 類別 (170 lines)
+    - `bot/views/helpers.py`:
+      - show_item_detail(): 讀取並傳遞 downloaded_by 給 ReadDetailView
+      - 傳遞 interaction.guild 給 ReadDetailView
+  - **按鈕功能**:
+    - 標籤格式: `👤 下載者: UserName` (名稱截斷至 15 字元)
+    - custom_id 格式: `user_list:{user_id}`
+    - 點擊後顯示該用戶的完整收藏列表
+    - 複用 UserListView 顯示結果
+    - 自動取得最新用戶名稱（處理改名情況）
+  - **邏輯整合**:
+    - 從 Eagle Library + downloads/ 搜尋該用戶所有下載
+    - 按時間排序顯示
+    - 若用戶無其他下載記錄則顯示提示訊息
+    - 錯誤處理：用戶不存在、無下載記錄等情況
+
 - [x] 2026-01-06 完成 Step 7.6 - `/user` 指令開發
   - **新增檔案**:
     - `bot/commands/user.py` - /user 指令實作 (180 lines)

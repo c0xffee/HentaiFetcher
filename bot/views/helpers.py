@@ -284,6 +284,7 @@ async def show_item_detail(
         msg_lines.append(f"💾 大小: {file_size_str}")
     
     # 下載者資訊 (從 metadata.json 讀取)
+    downloaded_by = None  # 用於傳遞給 ReadDetailView
     if folder_path:
         try:
             import json
@@ -342,7 +343,9 @@ async def show_item_detail(
         artists=artists,
         parodies=parodies,
         characters=characters,
-        other_tags=other_tags
+        other_tags=other_tags,
+        downloaded_by=downloaded_by,  # 傳遞下載者資訊
+        guild=interaction.guild  # 傳遞 Guild 物件
     )
     
     await interaction.channel.send(final_msg, view=view)

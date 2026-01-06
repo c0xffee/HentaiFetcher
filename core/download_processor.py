@@ -614,8 +614,14 @@ class DownloadProcessor:
             pdf_filename = f"{gallery_id_for_path}.pdf"
             pdf_web_url = f"{PDF_WEB_BASE_URL}/{quote(folder_name)}/{quote(pdf_filename)}"
             
+            # v4.0.0: 加入下載者資訊到完成訊息
+            downloader_info = ""
+            if self.downloader:
+                from utils.user_display import format_downloader_info
+                downloader_info = f"\n{format_downloader_info(self.downloader)}"
+            
             # 使用純 URL 顯示（避免 markdown 連結被編碼的括號破壞）
-            return True, f"✅ 完成: **{safe_title}**\n📄 {page_count}頁 ⏱️ {elapsed_str}\n📥 {pdf_web_url}\n📁 {output_path_str}"
+            return True, f"✅ 完成: **{safe_title}**\n📄 {page_count}頁 ⏱️ {elapsed_str}\n📥 {pdf_web_url}\n📁 {output_path_str}{downloader_info}"
             
         except Exception as e:
             logger.exception(f"處理過程發生錯誤: {e}")

@@ -186,6 +186,19 @@ def setup_permission_commands(bot):
             inline=False
         )
         
+        # 顯示執行者的角色 ID（方便設定）
+        user_roles_text = ""
+        for role in interaction.user.roles:
+            if role.name != "@everyone":
+                user_roles_text += f"• {role.mention} - `{role.id}`\n"
+        
+        if user_roles_text:
+            embed.add_field(
+                name=f"🎭 你的角色 ID（可用於手動設定）",
+                value=user_roles_text,
+                inline=False
+            )
+        
         embed.set_footer(text="💡 使用 /setrole add/remove 管理權限")
         
         await interaction.followup.send(embed=embed, ephemeral=True)

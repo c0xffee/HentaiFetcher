@@ -10,10 +10,24 @@
 
 ## 📋 測試前準備
 
-### 1. 啟動 Bot
+### ⚠️ 重要：必須重啟 Bot！
+**新代碼只有在重啟 Bot 後才會生效！**
+
+如果你剛才有下載本本，但沒看到下載者資訊，這是正常的 - 因為使用的是舊代碼。
+
+### 1. 停止並重新啟動 Bot
 ```powershell
+# 如果 Bot 正在運行，先按 Ctrl+C 停止
+
+# 重新啟動
 cd '\\192.168.10.2\docker\HentaiFetcher'
 python run.py
+```
+
+**確認啟動日誌包含**：
+```
+✅ Loaded permissions: X admin roles, X member roles
+🔐 PermissionManager initialized
 ```
 
 ### 2. 同步指令（首次測試必須執行）

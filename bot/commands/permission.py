@@ -130,11 +130,17 @@ def setup_permission_commands(bot):
         admin_roles = all_perms.get(PermissionLevel.ADMIN, [])
         member_roles = all_perms.get(PermissionLevel.MEMBER, [])
         
+        # 檢查是否有設定管理員
+        has_admins = permission_manager.has_any_admins()
+        
         # 建立 Embed
         embed = discord.Embed(
             title="🔐 權限設定總覽",
-            description="目前的身分組權限配置",
-            color=discord.Color.blue()
+            description="目前的身分組權限配置" + (
+                "\n\n⚠️ **回退模式啟用**：未設定管理員角色時，擁有 Discord 管理員權限的人可執行管理指令。"
+                if not has_admins else ""
+            ),
+            color=discord.Color.orange() if not has_admins else discord.Color.blue()
         )
         
         # Admin 身分組

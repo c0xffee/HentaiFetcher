@@ -198,6 +198,13 @@ class PermissionManager:
             if role_id in self.permissions[PermissionLevel.ADMIN]:
                 return PermissionLevel.ADMIN
         
+        # 回退機制：如果沒有設定任何管理員，且用戶擁有 Discord 管理員權限
+        # 則視為臨時管理員（用於初始設定）
+        if not self.permissions[PermissionLevel.ADMIN]:
+            if user.guild_permissions.administrator:
+                logger.debug(f"🔓 Fallback: {user.name} has Discord admin permissions, granting temporary admin access")
+                return PermissionLevel.ADMIN
+        
         # 再檢查 member
         for role_id in user_role_ids:
             if role_id in self.permissions[PermissionLevel.MEMBER]:
@@ -237,6 +244,10 @@ class PermissionManager:
         """
         檢查用戶是否為管理員
         
+        包含回退機制：
+        1. 如果已設定管理員角色，檢查用戶是否擁有這些角色
+        2. 如果未設定任何管理員角色，檢查用戶是否擁有 Discord 管理員權限
+        
         Args:
             user: Discord Member 物件
         
@@ -244,6 +255,15 @@ class PermissionManager:
             bool: 是否為管理員
         """
         return self.get_user_level(user) == PermissionLevel.ADMIN
+    
+    def has_any_admins(self) -> bool:
+        """
+        檢查是否已設定任何管理員角色
+        
+        Returns:
+            bool: 是否已設定管理員
+        """
+        return len(self.permissions[PermissionLevel.ADMIN]) > 0
     
     def get_all_permissions(self) -> Dict[str, List[str]]:
         """取得所有權限設定"""

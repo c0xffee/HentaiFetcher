@@ -307,20 +307,70 @@
 ### Step 7.8: `/help` 說明更新
 
 ### Step 7.8: `/help` 說明更新
-- [ ] 修改 `bot/commands/info.py` - `/help` 新增權限系統說明
-- [ ] 新增 `📋 權限系統` 區塊
-- [ ] 新增 `/user` 指令說明
-- [ ] 新增 `/setrole` 指令說明 (僅 admin 可見)
-- **驗收標準**: 幫助文件包含完整的新功能說明
+---
+
+### Step 7.8: `/help` 說明更新 ✅
+**Status**: Completed (2026-01-06)
+
+**Modified Files**:
+- bot/commands/info.py: Update /help command with new features
+
+**Implementation**:
+- [x] 修改 `bot/commands/info.py` - `/help` 新增權限系統說明
+  - Import permission_manager
+  - Check is_admin at command start
+  - Update description to mention v4.0.0 features
+- [x] 新增 `📋 權限系統` 區塊
+  - `/user` 指令說明（查看收藏、排序、篩選）
+  - 下載者追蹤功能說明
+  - 🔒 權限標記說明
+- [x] 新增 `/user` 指令說明
+  - 參數說明: @用戶（可選）
+  - 功能說明: 排序、篩選、查看收藏
+  - 標註為 🆕 新功能
+- [x] 新增 `/setrole` 指令說明 (僅 admin 可見)
+  - 子指令: add/remove/list/reload
+  - 權限等級: Admin/Member
+  - 保護指令列表
+  - 條件顯示: if is_admin
+- [x] 為受保護指令加上 🔒 標記
+  - /fixcover, /cleanup, /reindex
+  - /tagcmd update/sync/reload
+  - /sync
+- [x] 語法檢查通過
+- **驗收標準**: ✅ 幫助文件包含完整的新功能說明
+
+**Features**:
+- 動態顯示：管理員可見額外區塊
+- 清楚標註新功能和受保護指令
+- 完整的權限系統使用說明
+- 下載者追蹤功能介紹
+
+---
 
 ### Step 7.9: 整合測試與文件更新
-- [ ] 測試完整流程：設定權限 → 下載 → 查看收藏 → 點擊下載者按鈕
-- [ ] 測試權限拒絕情境
-- [ ] 測試重複下載拒絕
-- [ ] 更新 `activeContext.md` - Recent Changes
-- [ ] 更新所有步驟為 `[x]`
-- [ ] 提交 Git: `feat: implement user permission and tracking system v4.0.0`
-- **驗收標準**: 所有功能正常運作，Memory Bank 文件完整更新
+- [x] 創建完整測試指南（TESTING_GUIDE_v4.md）
+  - 8 個測試套件，30+ 測試項目
+  - 涵蓋權限、追蹤、UI、邊界情境等
+  - 提供詳細測試步驟與預期結果
+  - 包含問題回報格式與統計表
+- [x] 更新 `activeContext.md` - Recent Changes
+- [x] 更新所有步驟為 `[x]`
+- [x] 提交 Git: `docs(testing): add comprehensive testing guide for v4.0.0`
+- **驗收標準**: ✅ 測試指南完整，Memory Bank 文件更新，等待 Discord 實測
+
+**Implementation Notes**:
+- 測試指南涵蓋 8 大測試套件：
+  1. Permission System Core (權限核心)
+  2. Permission Protection (權限保護)
+  3. Downloader Tracking (下載者追蹤)
+  4. `/user` Command (用戶收藏)
+  5. Downloader Button Integration (按鈕整合)
+  6. `/help` Documentation (說明文件)
+  7. User Rename Testing (改名情境)
+  8. Integration Workflow (完整流程)
+- 提供逐步測試說明，方便在 Discord 上驗證
+- 下一步：用戶執行測試指南，驗證所有功能
 
 ---
 

@@ -530,6 +530,20 @@ def setup_library_commands(bot):
             if len(final_msg) > 1900:
                 final_msg = final_msg[:1900] + "..."
             
+            # 讀取 metadata.json 中的 downloaded_by 資訊
+            downloaded_by = None
+            if folder_path:
+                try:
+                    from pathlib import Path
+                    import json
+                    metadata_path = Path(folder_path) / 'metadata.json'
+                    if metadata_path.exists():
+                        with open(metadata_path, 'r', encoding='utf-8') as f:
+                            metadata = json.load(f)
+                            downloaded_by = metadata.get('downloaded_by')
+                except Exception as e:
+                    logger.debug(f"讀取 metadata.json 失敗: {e}")
+            
             # 建立詳情頁互動視圖
             from bot.views import ReadDetailView
             view = ReadDetailView(
@@ -539,7 +553,9 @@ def setup_library_commands(bot):
                 web_url=web_url,
                 artists=artists,
                 parodies=parodies,
-                other_tags=other_tags
+                other_tags=other_tags,
+                downloaded_by=downloaded_by,
+                guild=interaction.guild
             )
             
             if cover_sent:

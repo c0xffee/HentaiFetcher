@@ -364,6 +364,24 @@ class DownloadWorker(threading.Thread):
             if success:
                 progress_bar = create_progress_bar(total, total)
                 
+                # 讀取 metadata.json 中的 downloaded_by 資訊來顯示下載者
+                downloader_info = ""
+                if gallery_id:
+                    try:
+                        from pathlib import Path
+                        from core.config import DOWNLOADS_DIR
+                        import json
+                        metadata_path = Path(DOWNLOADS_DIR) / str(gallery_id) / 'metadata.json'
+                        if metadata_path.exists():
+                            with open(metadata_path, 'r', encoding='utf-8') as f:
+                                metadata = json.load(f)
+                                downloaded_by = metadata.get('downloaded_by')
+                                if downloaded_by:
+                                    from utils.user_display import format_downloader_info
+                                    downloader_info = f"\n{format_downloader_info(downloaded_by)}"
+                    except Exception as e:
+                        logger.debug(f"讀取下載者資訊失敗: {e}")
+                
                 # 建立下載完成互動視圖
                 from bot.views import DownloadCompleteView
                 view = DownloadCompleteView(
@@ -372,7 +390,7 @@ class DownloadWorker(threading.Thread):
                 )
                 
                 await message.edit(
-                    content=f"✅ 下載完成\n📖 {title}\n{progress_bar}\n({total}/{total})",
+                    content=f"✅ 下載完成\n📖 {title}\n{progress_bar}\n({total}/{total}){downloader_info}",
                     view=view
                 )
                 await message.add_reaction('✅')

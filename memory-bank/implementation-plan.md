@@ -257,22 +257,54 @@
 
 ---
 
-### Step 7.7: 下載者按鈕整合
-- [ ] 建立 `bot/commands/user.py` 模組
-- [ ] 實作 `/user` 指令 (參數: user, sort, page)
-- [ ] 建立 `bot/views/user_view.py` - UserListView 類別
-- [ ] 實作分頁邏輯 (每頁 15 筆)
-- [ ] 實作排序功能 (時間/收藏數/隨機)
-- [ ] 實作 Tag 篩選 Select Menu
-- [ ] 整合到 `bot/commands/__init__.py`
-- **驗收標準**: 可查看任何用戶的下載收藏列表
+### Step 7.7: 下載者按鈕整合 ✅
+**Status**: Completed (2026-01-06)
 
-### Step 7.7: 下載者按鈕整合
-- [ ] 修改 `bot/views/read_view.py` - ReadDetailView 新增「下載者」按鈕
-- [ ] 按鈕格式：`👤 下載者: @UserA`
-- [ ] 點擊後執行 `/user @UserA`
-- [ ] custom_id 格式：`user_list:{user_id}`
-- **驗收標準**: 詳情頁可點擊下載者按鈕查看該用戶收藏
+**Modified Files**:
+- bot/views/read_view.py:
+  - ReadDetailView.__init__(): Accept downloaded_by and guild parameters
+  - Add DownloaderButton to Row 3 (if downloader info exists)
+  - New class: DownloaderButton (170 lines)
+- bot/views/helpers.py:
+  - show_item_detail(): Read and pass downloaded_by to ReadDetailView
+  - Pass interaction.guild to ReadDetailView
+
+**Implementation**:
+- [x] 修改 `bot/views/read_view.py` - ReadDetailView 新增「下載者」按鈕
+  - ReadDetailView.__init__ 接受 downloaded_by, guild 參數
+  - 在 Row 3 條件性加入 DownloaderButton
+  - 按鈕只在有下載者資訊時顯示
+- [x] 按鈕格式：`👤 下載者: @UserA`
+  - 使用 get_user_display_name() 取得最新用戶名
+  - 名稱截斷至 15 字元以符合 Discord 限制
+  - 樣式: ButtonStyle.secondary
+- [x] 點擊後執行 `/user @UserA` 邏輯
+  - 調用與 user.py 相同的搜尋邏輯
+  - 從 Eagle Library + downloads/ 搜尋該用戶所有下載
+  - 使用 UserListView 顯示結果
+  - 預設時間排序
+- [x] custom_id 格式：`user_list:{user_id}`
+  - 使用 user_id 確保唯一性
+  - 支援持久化（Bot 重啟後仍可運作）
+- [x] 錯誤處理
+  - 無下載者資訊：不顯示按鈕
+  - 用戶不存在：顯示錯誤訊息
+  - 無其他下載記錄：顯示提示
+- [x] 整合到 show_item_detail
+  - 讀取 metadata.json 的 downloaded_by
+  - 傳遞給 ReadDetailView
+- [x] 語法檢查通過
+- **驗收標準**: ✅ 詳情頁可點擊下載者按鈕查看該用戶收藏
+
+**Features**:
+- 動態顯示最新用戶名稱
+- 複用現有 UserListView 組件
+- 統一的用戶收藏查看體驗
+- 自動處理用戶改名/離開情況
+
+---
+
+### Step 7.8: `/help` 說明更新
 
 ### Step 7.8: `/help` 說明更新
 - [ ] 修改 `bot/commands/info.py` - `/help` 新增權限系統說明

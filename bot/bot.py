@@ -23,6 +23,7 @@ from core.batch_manager import (
     generate_batch_id,
     init_batch,
 )
+from utils.user_display import create_downloader_data
 from core.download_worker import DownloadWorker
 from utils.url_parser import parse_input_to_urls
 from services.index_service import check_already_downloaded
@@ -185,8 +186,11 @@ class HentaiFetcherBot(commands.Bot):
             batch_id = generate_batch_id()
             init_batch(batch_id, len(test_urls), message.channel.id, gallery_ids)
         
+        # v4.0.0: 加入下載者資訊
+        downloader = create_downloader_data(message.author)
+        
         for url in test_urls:
-            download_queue.put((url, message.channel.id, None, True, batch_id))
+            download_queue.put((url, message.channel.id, None, True, batch_id, downloader))
         
         logger.info(f"[專用頻道] 新增 {len(test_urls)} 個 TEST 下載任務 (來自: {message.author})" + (f" [批次: {batch_id}]" if batch_id else ""))
     
@@ -365,9 +369,12 @@ class HentaiFetcherBot(commands.Bot):
             except:
                 pass
             
-            # 加入佇列（包含 batch_id）
+            # v4.0.0: 加入下載者資訊
+            downloader = create_downloader_data(message.author)
+            
+            # 加入佇列（包含 batch_id 和 downloader）
             for url, gallery_id, title in valid_urls:
-                download_queue.put((url, message.channel.id, None, False, batch_id))
+                download_queue.put((url, message.channel.id, None, False, batch_id, downloader))
             
             logger.info(f"[專用頻道] 新增 {len(valid_urls)} 個下載任務 (來自: {message.author})" + (f" [批次: {batch_id}]" if batch_id else ""))
     

@@ -357,9 +357,15 @@ class UserTagFilterSelect(ui.Select):
         
         # 標籤選項
         translator = get_translator()
+        seen_values = {"_all_"}  # 追蹤已使用的 value
         for tag, count in sorted_tags:
             translated_tag = translator.translate(tag)
             is_selected = (current_filter == tag)
+            
+            # 確保 value 唯一（若重複則跳過）
+            if tag in seen_values:
+                continue
+            seen_values.add(tag)
             
             options.append(discord.SelectOption(
                 label=translated_tag[:25],  # Discord 限制

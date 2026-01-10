@@ -454,6 +454,7 @@ class DownloaderButton(ui.Button):
     
     async def callback(self, interaction: discord.Interaction):
         """點擊按鈕後顯示該用戶的收藏列表"""
+        # ⚠️ 立即 defer 避免 interaction 過期（必須在 3 秒內完成）
         await interaction.response.defer()
         
         try:

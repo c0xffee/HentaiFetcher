@@ -2,8 +2,12 @@
   "version": "1.0.0",
   "description": "HentaiFetcher 權限設定檔案 - 階層式身分組管理",
   "roles": {
-    "admin": [],
-    "member": []
+    "admin": [
+      "1456841619511705723"
+    ],
+    "member": [
+      "1456841813179764777"
+    ]
   },
   "setup_instructions": {
     "step_1": "使用 /setrole add admin @RoleName 新增管理員身分組",

@@ -295,8 +295,8 @@ async def show_item_detail(
                     downloaded_by = metadata.get('downloaded_by')
                     if downloaded_by and interaction.guild:
                         downloader_info = format_downloader_info(
-                            guild=interaction.guild,
                             downloaded_by=downloaded_by,
+                            guild=interaction.guild,
                             show_mention=True
                         )
                         if downloader_info:

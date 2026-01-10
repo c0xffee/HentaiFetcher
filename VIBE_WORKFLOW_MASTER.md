@@ -439,7 +439,7 @@ Commit 類型：
 
 ## 🛡️ 第五階段：變更管理與擴充 (Change Management)
 
-*適用情境：專案開發到一半，突然有新點子，或想修改既有邏輯。*
+*適用情境：專案開發到一半，突然有新點子，或想修改既有邏輯。此階段是防止「架構腐爛」的關鍵防線。*
 
 ### 5.1 微型變更 (Micro Changes)
 
@@ -447,35 +447,63 @@ Commit 類型：
 
 * **Action**: 直接在 `fix/...` 分支執行，完成後觸發 Auto-Update Protocol 更新 `activeContext.md` 即可。
 
-### 5.2 結構性擴充 (Structural Expansion) - **關鍵流程**
+### 5.2 功能診療室 (Feature Clinic) - **新增/修改功能專用** 🆕
 
-*影響架構的新功能（如：新增 Eagle 插件、更換 PDF 引擎）。*
+*適用於：專案中期加入新功能 (New Feature) 或大幅修改舊功能。此流程模仿「專案啟動 (Step 2.1)」，但在現有架構上進行。*
 
-**這是最容易導致 Memory Bank 脫節的時刻。請嚴格執行以下流程：**
+**邏輯**：AI 必須先讀懂現在的 Memory Bank，才能進行有效的訪談，確保新功能不會與舊架構打架。
 
-1. **Step 1: 影響力分析 (Impact Analysis)**
-> **Prompt**: 
-> ```markdown
-> @workspace 我想新增功能：[描述功能]。請讀取 `productContext.md`確認是否符合設計原則？並執行 Red Team Analysis分析此功能對`systemPatterns`(架構) 和`techContext` (依賴) 的衝擊。我們需要修改哪些檔案？
-> ```
+**💬 診療指令 (請複製貼上)：**
 
+```markdown
+@workspace **[FEATURE INJECTION MODE]**
 
-2. **Step 2: 規格更新 (Spec Update)**
-*在寫任何 Code 之前，先叫 AI 改文件。*
-> **Prompt**:
-> ```markdown
->@workspace 確認執行。請幫我：
-> 1. 更新 `productContext.md` (若有新 User Story)。
-> 2. 在 `implementation-plan.md` 插入新的 Phase 或 Step。
-> 3. 更新 `activeContext.md` 將焦點轉移到這個新任務。`
-> ```
-> 
+你現在切換回「產品顧問 PM」與「架構師」角色。
+我想要在這個專案中 **[新增 / 修改]** 一個功能：**[在此簡述你的想法，例如：新增 User 登入系統]**。
 
+請依照以下標準作業程序 (SOP) 執行：
 
-3. **Step 3: 執行開發 (Execute)**
-> 轉回標準開發流程 (Step 4.0)，切出新分支 `feat/new-feature` 開始實作。
+### Phase 1: Context Absorption (現狀讀取)
+1. 讀取 `memory-bank/` 下的所有文件，特別是 `productContext.md` (產品目標) 與 `systemPatterns.md` (系統架構)。
+2. 分析新需求是否與目前的 `Anti-Scope` (不做的事) 衝突？
+3. 分析新需求會衝擊哪些現有的模組或資料流？
 
+### Phase 2: Consultative Interview (需求收斂訪談)
+**請不要急著寫 Code！** 像專案剛開始一樣，針對這個「新功能」對我進行簡短訪談。
+請確認以下幾點 (若不明確才問)：
+1. **User Story**: 誰要用？為什麼要用？(為了更新 `productContext`)
+2. **Success Metrics**: 怎樣才算做完？(驗收標準)
+3. **Tech Implication**: 需要引入新套件嗎？會改動資料庫 Schema 嗎？(為了更新 `techContext`)
+4. **Integration**: 這個新功能如何與舊有模組 (如 Step X) 串接？
 
+### Phase 3: Memory Bank Expansion (記憶庫擴充)
+訪談結束並取得共識後，請**先更新文件，再寫程式**：
+1. **更新 `productContext.md`**: 新增 User Stories。
+2. **更新 `systemPatterns.md`**: 若架構有變，更新圖表或規則。
+3. **更新 `techContext.md`**: 若有新依賴。
+4. **更新 `implementation-plan.md`**:
+   - 在適當位置插入新的 Phase 或 Step (例如：Phase 2.5: User Auth)。
+   - 確保步驟是原子化 (Atomic) 且可執行的。
+5. **更新 `activeContext.md`**: 將焦點轉移到新計畫的第一步。
+
+---
+請回答：「收到。正在讀取 Memory Bank 並準備訪談...」
+
+```
+
+### 5.3 執行開發 (Execution)
+
+*當 AI 完成上述訪談並更新完 Memory Bank 後，你就可以無縫接軌回到標準開發流程。*
+
+**動作**：
+
+1. 確認 AI 已經更新了 `implementation-plan.md` 並列出了新步驟。
+2. 執行 **步驟 4.0**：建立新分支 `feat/[新功能名稱]`。
+3. 執行 **步驟 4.2**：開始標準開發循環 (Sync-Locked Development)。
+
+> **核心精神**：
+> 我們利用 Step 5.2 (診療室) 將「模糊的想法」轉化為「清晰的 Memory Bank 規格」。
+> 一旦規格進入 Memory Bank，它就變成了普通的開發任務，可以使用原本熟練的 Step 4 (開發循環) 來擊破。
 
 ---
 

@@ -89,11 +89,16 @@ class PaginatedListView(BaseView):
             for item in self.full_items:
                 gid = item.get('nhentai_id', '')
                 favs = item.get('favorites', 0)
+                # 確保 favs 是整數
+                try:
+                    favs = int(favs) if favs else 0
+                except (ValueError, TypeError):
+                    favs = 0
                 if gid:
                     fav_map[gid] = favs
             
-            # 排序 items
-            self.items.sort(key=lambda x: fav_map.get(x[0], 0), reverse=True)
+            # 排序 items（確保用整數比較）
+            self.items.sort(key=lambda x: int(fav_map.get(x[0], 0)), reverse=True)
         elif mode == "random":
             # 隨機排序
             import random

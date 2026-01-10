@@ -114,10 +114,27 @@ class SearchResultView(BaseView):
     def _sort_results(self, mode: str):
         """排序結果"""
         import random as rand_module
+        import re
+        
+        def get_favorites_int(item):
+            """獲取收藏數（確保為整數）"""
+            favs = item.get('favorites', 0)
+            # 嘗試直接轉換
+            try:
+                return int(favs) if favs else 0
+            except (ValueError, TypeError):
+                pass
+            # 嘗試從 annotation 解析
+            annotation = item.get('annotation', '')
+            if annotation:
+                match = re.search(r'❤️ 收藏數: (\d+)', annotation)
+                if match:
+                    return int(match.group(1))
+            return 0
         
         if mode == "favorites":
-            # 按收藏數排序
-            self.results.sort(key=lambda x: x.get('favorites', 0), reverse=True)
+            # 按收藏數排序（確保使用整數比較）
+            self.results.sort(key=get_favorites_int, reverse=True)
         elif mode == "random":
             # 隨機排序
             rand_module.shuffle(self.results)

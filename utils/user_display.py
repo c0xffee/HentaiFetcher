@@ -39,20 +39,20 @@ def get_user_display_name(guild: discord.Guild, user_id: str, fallback_username:
 
 
 def format_downloader_info(
-    guild: discord.Guild,
     downloaded_by: Optional[Dict[str, str]],
-    show_mention: bool = True
+    guild: Optional[discord.Guild] = None,
+    show_mention: bool = False
 ) -> Optional[str]:
     """
     格式化下載者資訊為顯示文字
     
     Args:
-        guild: Discord Guild 物件
         downloaded_by: metadata.json 中的 downloaded_by 欄位
-        show_mention: 是否使用 Discord mention 格式
+        guild: Discord Guild 物件（可選，若提供則可取得最新用戶名稱）
+        show_mention: 是否使用 Discord mention 格式（僅當有 guild 時有效）
     
     Returns:
-        str: 格式化的下載者資訊，例如「📥 由 @UserA 下載 (2026-01-05)」
+        str: 格式化的下載者資訊，例如「👤 由 UserA 下載於 01-10 19:22」
         None: 若沒有下載者資訊
     """
     if not downloaded_by:
@@ -62,10 +62,13 @@ def format_downloader_info(
     username = downloaded_by.get('username', 'Unknown')
     timestamp = downloaded_by.get('timestamp', '')
     
-    # 取得最新的用戶名稱
-    display_name = get_user_display_name(guild, user_id, username)
+    # 取得顯示名稱
+    if guild:
+        display_name = get_user_display_name(guild, user_id, username)
+    else:
+        display_name = username
     
-    # 格式化時間戳記（轉換為台灣時間 UTC+8，顯示日期和時間）
+    # 格式化時間戳記（轉換為台灣時間 UTC+8，顯示 MM-DD HH:MM）
     datetime_str = ""
     if timestamp:
         try:
@@ -74,26 +77,26 @@ def format_downloader_info(
             # 轉換為台灣時間（UTC+8）
             taiwan_tz = timezone(timedelta(hours=8))
             dt_taiwan = dt_utc.astimezone(taiwan_tz)
-            # 格式化為 YYYY-MM-DD HH:MM
-            datetime_str = dt_taiwan.strftime('%Y-%m-%d %H:%M')
+            # 格式化為 MM-DD HH:MM
+            datetime_str = dt_taiwan.strftime('%m-%d %H:%M')
         except:
             # 降級處理：只顯示日期
             datetime_str = timestamp[:10] if len(timestamp) >= 10 else ""
     
     # 建立顯示文字
-    if show_mention and user_id:
+    if show_mention and guild and user_id:
         # 使用 Discord mention 格式
         mention = f"<@{user_id}>"
         if datetime_str:
-            return f"📥 由 {mention} 下載 ({datetime_str})"
+            return f"👤 由 {mention} 下載於 {datetime_str}"
         else:
-            return f"📥 由 {mention} 下載"
+            return f"👤 由 {mention} 下載"
     else:
         # 純文字格式
         if datetime_str:
-            return f"📥 由 {display_name} 下載 ({datetime_str})"
+            return f"👤 由 {display_name} 下載於 {datetime_str}"
         else:
-            return f"📥 由 {display_name} 下載"
+            return f"👤 由 {display_name} 下載"
 
 
 def create_downloader_data(user: discord.Member) -> Dict[str, str]:

@@ -25,6 +25,7 @@
 - 這會增加 `techContext.md` 的依賴嗎？(如：pip install, 新的 import)
 - 這完成了 `implementation-plan.md` 的哪一步？
 - 這是否改變了產品的使用者體驗 (Product Context)？
+- 🐳 **Docker 同步檢查**：這是否需要更新 `Dockerfile` 或 `docker-compose.yml`？
 
 ## Step 2: Implementation (實作)
 執行程式碼修改。
@@ -87,6 +88,30 @@ Commit 類型：
 * **動作**: 更新 "User Stories"、"Success Metrics" 或 "Anti-Scope"。確保任何功能變更都有對應的使用者故事支持。
 
 
+# 🐳 DOCKER ENVIRONMENT SYNC (Docker 環境同步檢查)
+
+**觸發時機** - 以下任一情況發生時：
+- ⚠️ 新增或刪除**目錄** (如：`core/`, `services/`, `data/`)
+- ⚠️ 新增 Python **依賴套件** (pip install)
+- ⚠️ 修改**檔案路徑**或**模組結構**
+- ⚠️ **重構** (refactor) 類型的變更
+- ⚠️ 大型 **merge** 或版本升級
+
+**必須檢查的檔案**：
+1. **Dockerfile** - 檢查 `COPY` 指令是否包含所有必要目錄
+2. **docker-compose.yml** - 檢查 volume 掛載是否正確
+3. **pip install** - 檢查 `RUN pip install` 是否包含新依賴
+
+**檢查清單 (Checklist)**：
+```
+[ ] Dockerfile 的 COPY 指令是否涵蓋所有程式碼目錄？
+[ ] 新增的 pip 套件是否已加入 Dockerfile？
+[ ] docker-compose.yml 的 volume 掛載是否需要更新？
+[ ] 容器內路徑 (/app/...) 是否與程式碼一致？
+```
+
+**⛔ 失敗案例 (2026-01-05)**：
+模組化重構新增 `core/`, `services/`, `utils/`, `data/` 目錄，但 Dockerfile 未更新 COPY 指令，導致容器啟動失敗 (`ModuleNotFoundError`)。
 
 # 🚀 PROACTIVE BEHAVIOR (主動行為)
 

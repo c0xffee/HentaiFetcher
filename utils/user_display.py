@@ -31,8 +31,8 @@ def get_user_display_name(guild: discord.Guild, user_id: str, fallback_username:
             # 用戶仍在伺服器，使用最新的顯示名稱
             return member.display_name
         else:
-            # 用戶已離開伺服器，使用快照名稱
-            return f"{fallback_username} (已離開)"
+            # 用戶已離開伺服器，使用快照名稱（不加標示）
+            return fallback_username
     except (ValueError, AttributeError):
         # user_id 格式錯誤或其他異常，使用快照名稱
         return fallback_username

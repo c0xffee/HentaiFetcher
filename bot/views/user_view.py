@@ -269,6 +269,7 @@ class UserItemSelect(ui.Select):
         page_items = items[start_idx:end_idx]
         
         options = []
+        seen_values = set()
         for i, item in enumerate(page_items, start=start_idx + 1):
             nhentai_id = item.get('nhentai_id', '')
             title = item.get('title', '未知')
@@ -280,10 +281,16 @@ class UserItemSelect(ui.Select):
             label = f"{i}. #{nhentai_id}"[:25]
             description = f"{source_emoji} {title}"[:50]
             
+            # 確保 value 唯一（使用 nhentai_id + 索引）
+            value = f"{nhentai_id}_{i}"
+            if value in seen_values:
+                value = f"{nhentai_id}_{i}_{start_idx}"
+            seen_values.add(value)
+            
             options.append(discord.SelectOption(
                 label=label,
                 description=description,
-                value=nhentai_id,
+                value=value,
                 emoji=source_emoji
             ))
         
@@ -303,15 +310,18 @@ class UserItemSelect(ui.Select):
     
     async def callback(self, interaction: discord.Interaction):
         """選擇項目後顯示詳情"""
-        selected_id = self.values[0]
+        selected_value = self.values[0]
         
-        if selected_id == "_none_":
+        if selected_value == "_none_":
             await interaction.response.send_message("❌ 無可用項目", ephemeral=True)
             return
         
         await interaction.response.defer()
         
         try:
+            # 從 value 提取 nhentai_id（格式：nhentai_id_索引）
+            selected_id = selected_value.split('_')[0]
+            
             # 使用 show_item_detail 顯示詳情
             from bot.views.helpers import show_item_detail
             await show_item_detail(

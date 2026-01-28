@@ -10,14 +10,16 @@
   - 📦 **最終架構**: 純 downloads/ 架構（366 個本本）
 
 ## Recent Changes (最近更動)
-- [x] 2026-01-29 完成 Phase 9.1 - Remove Eagle Commands
-  - **移除指令**: /eagle, /cleanup, /reindex (3 個指令完全移除)
-  - **簡化指令**: /list (移除 Eagle Library 整合)
-  - **簡化指令**: /random (移除 source 參數)
-  - **簡化指令**: /search (移除 source 參數和 Eagle 查詢)
-  - **修改檔案**: bot/commands/library.py (~200 行刪減)
-  - **進度**: Step 9.1-9.4 部分完成 (60%)
-  - **待續**: Step 9.2-9.8 細節優化
+- [x] 2026-01-29 完成 Phase 9.1-9.4 - Remove Eagle Integration (80%)
+  - **Step 9.1**: 移除 /eagle, /cleanup, /reindex 三個指令
+  - **Step 9.2**: 簡化 /list, /random, /search, /read 指令（移除 Eagle 整合）
+  - **Step 9.3**: 簡化 services/index_service.py（移除 Eagle 查詢）
+  - **Step 9.4**: 簡化 bot/views/（移除 CleanupConfirmView、來源標記）
+  - **修改檔案**: 
+    - bot/commands/library.py (~250 行刪減)
+    - services/index_service.py (~80 行刪減)
+    - bot/views/__init__.py, list_view.py (~30 行刪減)
+  - **待續**: Step 9.5-9.8 (檔案刪除、清理、README 更新)
 
 - [ ] 2026-01-29 開始 Phase 9 - Complete Eagle Removal
   - **需求訪談完成**: 確認移除範圍與策略

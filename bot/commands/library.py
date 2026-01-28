@@ -200,10 +200,8 @@ def setup_library_commands(bot):
                 for item in display_results:
                     title = item.get('title', '未知')
                     gallery_id = item.get('nhentai_id', '未知')
-                    web_url = item.get('web_url', '')
                     tags = item.get('tags', [])
                     folder_path = item.get('folder_path', '')
-                    item_source = item.get('source', 'eagle')
                     
                     # 解析 tags
                     artists = [tag.replace('artist:', '') for tag in tags if isinstance(tag, str) and tag.startswith('artist:')]
@@ -283,17 +281,12 @@ def setup_library_commands(bot):
                     
                     # 發送資訊
                     msg_lines = []
-                    source_emoji = "🦅" if item_source == 'eagle' else "📁"
-                    msg_lines.append(f"{source_emoji} **#{gallery_id}**")
+                    msg_lines.append(f"📚 **#{gallery_id}**")
                     
-                    # 標題連結
-                    if item_source == 'eagle' and web_url:
-                        msg_lines.append(f"📖 [{title}]({web_url})")
-                    elif item_source == 'downloads' and gallery_id:
+                    # 標題連結 (downloads PDF)
+                    if gallery_id:
                         pdf_url = f"{PDF_WEB_BASE_URL}/{quote(str(gallery_id))}/{quote(str(gallery_id))}.pdf"
                         msg_lines.append(f"📖 [{title}]({pdf_url})")
-                    else:
-                        msg_lines.append(f"📖 **{title}**")
                     
                     if artists:
                         msg_lines.append(f"✍️ {', '.join(artists)}")
@@ -315,10 +308,10 @@ def setup_library_commands(bot):
             logger.error(f"搜尋失敗: {e}")
             await interaction.followup.send(f"❌ 搜尋失敗: {e}")
     
-    @bot.tree.command(name='read', description='取得本子的 PDF 連結 (支援 Eagle + 下載區)')
+    @bot.tree.command(name='read', description='取得本子的 PDF 連結')
     @app_commands.describe(nhentai_id='nhentai ID 或網址')
     async def read_command(interaction: discord.Interaction, nhentai_id: str):
-        """取得本子的 PDF 連結 (支援雙來源)"""
+        """取得本子的 PDF 連結"""
         await interaction.response.defer()
         
         # 清理輸入
@@ -344,10 +337,8 @@ def setup_library_commands(bot):
                 return
             
             title = result.get('title', '未知')
-            web_url = result.get('web_url', '')
             tags = result.get('tags', [])
             folder_path = result.get('folder_path', '')
-            item_source = result.get('source', 'eagle')
             annotation = result.get('annotation', '')
             
             # 解析 tags
@@ -386,23 +377,13 @@ def setup_library_commands(bot):
             
             # 建立資訊訊息
             msg_lines = []
-            source_emoji = "🦅" if item_source == 'eagle' else "📁"
+            msg_lines.append(f"📚 **#{nhentai_id}**")
             
-            msg_lines.append(f"{source_emoji} **#{nhentai_id}**")
-            
-            # 標題連結
-            if item_source == 'eagle' and web_url:
-                msg_lines.append(f"📖 [{title}]({web_url})")
-            elif item_source == 'downloads':
-                pdf_url = f"{PDF_WEB_BASE_URL}/{quote(nhentai_id)}/{quote(nhentai_id)}.pdf"
-                msg_lines.append(f"📖 [{title}]({pdf_url})")
-            else:
-                msg_lines.append(f"📖 **{title}**")
+            # 標題連結 (downloads PDF)
+            pdf_url = f"{PDF_WEB_BASE_URL}/{quote(nhentai_id)}/{quote(nhentai_id)}.pdf"
+            msg_lines.append(f"📖 [{title}]({pdf_url})")
             
             msg_lines.append("")
-            
-            # 來源
-            msg_lines.append(f"📦 來源: {'Eagle Library' if item_source == 'eagle' else '下載資料夾'}")
             
             # 基本資訊
             if artists:
@@ -460,8 +441,6 @@ def setup_library_commands(bot):
             view = ReadDetailView(
                 gallery_id=nhentai_id,
                 title=title,
-                item_source=item_source,
-                web_url=web_url,
                 artists=artists,
                 parodies=parodies,
                 other_tags=other_tags,

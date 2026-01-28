@@ -16,61 +16,20 @@ from typing import Dict, Any, List, Optional
 from core.config import logger, DOWNLOAD_DIR, REINDEX_COOLDOWN
 
 
-# 快速 reindex 標記 - 用於避免頻繁重複索引
-_last_reindex_time: float = 0
-
-
-def quick_reindex() -> int:
-    """
-    快速重建索引 (有冷卻時間限制)
-    
-    Returns:
-        新增項目數，如果跳過則返回 -1
-    """
-    global _last_reindex_time
-    
-    current_time = time.time()
-    if current_time - _last_reindex_time < REINDEX_COOLDOWN:
-        logger.debug(f"跳過 reindex (冷卻中)")
-        return -1
-    
-    try:
-        from eagle_library import EagleLibrary
-        eagle = EagleLibrary()
-        added = eagle.rebuild_index()
-        _last_reindex_time = time.time()
-        logger.info(f"快速 reindex 完成，新增 {added} 項")
-        return added
-    except Exception as e:
-        logger.warning(f"快速 reindex 失敗: {e}")
-        return 0
-
-
 def check_already_downloaded(gallery_id: str, do_reindex: bool = False) -> tuple:
     """
-    檢查 gallery 是否已經下載過 (存在於 Eagle Library)
+    檢查 gallery 是否已經下載過 (存在於 downloads/ 資料夾)
     
     Args:
         gallery_id: nhentai Gallery ID
-        do_reindex: 是否先執行快速 reindex
+        do_reindex: 已廢棄，保留以保持相容性
     
     Returns:
-        (已存在, 結果資訊) - 如果已存在，結果包含 web_url, title 等
+        (False, None) - Eagle 功能已移除，統一返回未下載
     """
-    try:
-        # 可選：先執行快速 reindex
-        if do_reindex:
-            quick_reindex()
-        
-        from eagle_library import EagleLibrary
-        eagle = EagleLibrary()
-        result = eagle.find_by_nhentai_id(gallery_id)
-        if result:
-            return True, result
-        return False, None
-    except Exception as e:
-        logger.warning(f"檢查重複下載時發生錯誤: {e}")
-        return False, None
+    # Eagle 功能已移除，只查詢 downloads/
+    # 由於 download 指令會直接檢查資料夾，此函數不再需要
+    return False, None
 
 
 def get_all_downloads_items() -> List[Dict[str, Any]]:
@@ -117,44 +76,26 @@ def get_all_downloads_items() -> List[Dict[str, Any]]:
     return results
 
 
-def get_random_gallery_id(source_filter: str = "all") -> Optional[str]:
+def get_random_gallery_id() -> Optional[str]:
     """
     快速獲取一個隨機的 gallery ID (優化版，不載入完整資訊)
-    
-    Args:
-        source_filter: 來源篩選 (all/eagle/downloads)
     
     Returns:
         隨機選中的 gallery ID，或 None
     """
     all_ids = []
     
-    # 從 Eagle 索引快速獲取 ID 列表
-    if source_filter in ("all", "eagle"):
-        try:
-            from eagle_library import EagleLibrary
-            eagle = EagleLibrary()
-            index = eagle._load_index()
-            for entry in index.get("imports", {}).values():
-                nid = entry.get("nhentaiId")
-                if nid:
-                    all_ids.append(nid)
-        except Exception as e:
-            logger.debug(f"Eagle 索引讀取錯誤: {e}")
-    
     # 從 downloads 快速獲取 ID 列表
-    if source_filter in ("all", "downloads"):
-        try:
-            if DOWNLOAD_DIR.exists():
-                for folder in DOWNLOAD_DIR.iterdir():
-                    if folder.is_dir():
-                        # 直接用資料夾名稱作為 ID (通常就是 gallery ID)
-                        folder_name = folder.name
-                        if folder_name.isdigit():
-                            if folder_name not in all_ids:
-                                all_ids.append(folder_name)
-        except Exception as e:
-            logger.debug(f"Downloads 目錄讀取錯誤: {e}")
+    try:
+        if DOWNLOAD_DIR.exists():
+            for folder in DOWNLOAD_DIR.iterdir():
+                if folder.is_dir():
+                    # 直接用資料夾名稱作為 ID (通常就是 gallery ID)
+                    folder_name = folder.name
+                    if folder_name.isdigit():
+                        all_ids.append(folder_name)
+    except Exception as e:
+        logger.debug(f"Downloads 目錄讀取錯誤: {e}")
     
     if not all_ids:
         return None
@@ -198,7 +139,7 @@ def search_in_downloads(query: str) -> List[Dict[str, Any]]:
 
 def find_item_by_id(gallery_id: str) -> Optional[Dict[str, Any]]:
     """
-    用 ID 在雙來源中查找本子
+    用 ID 在 downloads/ 中查找本子
     
     Args:
         gallery_id: nhentai Gallery ID
@@ -206,18 +147,7 @@ def find_item_by_id(gallery_id: str) -> Optional[Dict[str, Any]]:
     Returns:
         找到的本子資訊，或 None
     """
-    # 1. 先查 Eagle Library
-    try:
-        from eagle_library import EagleLibrary
-        eagle = EagleLibrary()
-        result = eagle.find_by_nhentai_id(gallery_id)
-        if result:
-            result['source'] = 'eagle'
-            return result
-    except:
-        pass
-    
-    # 2. 再查 downloads 資料夾
+    # 查詢 downloads 資料夾
     all_downloads = get_all_downloads_items()
     for item in all_downloads:
         if item.get('nhentai_id') == gallery_id:

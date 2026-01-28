@@ -31,9 +31,7 @@ class PaginatedListView(BaseView):
     
     def __init__(
         self,
-        items: List[Tuple[str, str, str]],  # (gallery_id, title, source)
-        eagle_count: int = 0,
-        downloads_count: int = 0,
+        items: List[Tuple[str, str]],  # (gallery_id, title)
         full_items: List[Dict[str, Any]] = None,  # 完整 item 資料 (用於排序)
         *,
         timeout: float = TIMEOUT_SECONDS
@@ -42,8 +40,6 @@ class PaginatedListView(BaseView):
         
         self.items = items
         self.full_items = full_items or []
-        self.eagle_count = eagle_count
-        self.downloads_count = downloads_count
         self.current_page = 0
         self.total_pages = max(1, (len(items) + ITEMS_PER_PAGE - 1) // ITEMS_PER_PAGE)
         self.sort_mode = "default"  # default, favorites, random
@@ -118,14 +114,13 @@ class PaginatedListView(BaseView):
         page_items = self.items[start_idx:end_idx]
         
         lines = []
-        for i, (gallery_id, title, source) in enumerate(page_items, start=start_idx + 1):
-            source_emoji = "🦅" if source == 'eagle' else "📁"
+        for i, (gallery_id, title) in enumerate(page_items, start=start_idx + 1):
             # 截斷標題
-            display_title = title[:45] + "..." if len(title) > 45 else title
+            display_title = title[:50] + "..." if len(title) > 50 else title
             if gallery_id:
-                lines.append(f"`{i}.` {source_emoji} **#{gallery_id}** {display_title}")
+                lines.append(f"`{i}.` 📚 **#{gallery_id}** {display_title}")
             else:
-                lines.append(f"`{i}.` {source_emoji} {display_title}")
+                lines.append(f"`{i}.` 📚 {display_title}")
         
         return "\n".join(lines)
     
@@ -139,7 +134,7 @@ class PaginatedListView(BaseView):
         
         embed.add_field(
             name="📊 統計",
-            value=f"🦅 Eagle: **{self.eagle_count}** | 📁 下載: **{self.downloads_count}** | 📦 總計: **{len(self.items)}**",
+            value=f"📦 總計: **{len(self.items)}** 本",
             inline=False
         )
         

@@ -54,24 +54,32 @@
 ## File Structure (檔案結構)
 ```
 HentaiFetcher/
-├── run.py              # 啟動器 (Entry Point, ~100 lines)
-├── eagle_library.py    # Eagle Library 操作模組
-├── imports-index.json  # 已匯入項目索引 (供插件讀取)
+├── run.py              # 啟動器 (Entry Point, ~80 lines)
+├── eagle_library.py    # Eagle Library 操作模組 (已保留但不使用)
+├── migrate_existing_downloads.py  # v4.0.0 初始化腳本 (一次性)
+├── eagle_migration_analysis.py    # Phase 8 遷移分析工具 (一次性)
+├── reverse_eagle_migration.py     # Phase 8 反向遷移工具 (一次性)
+├── view_analysis.py    # Phase 8 報告檢視工具 (一次性)
+├── imports-index.json  # 已清空 (Phase 8)
 ├── Dockerfile          # Docker 映像定義
 ├── docker-compose.yml  # Docker Compose 設定
 ├── .env                # 環境變數 (DISCORD_TOKEN)
+├── .github/            # GitHub 設定
+│   └── copilot-instructions.md  # Vibe Coding Agent Protocols
 │
 ├── core/               # 核心模組 (v3.4.0+)
 │   ├── __init__.py
 │   ├── config.py       # 配置、路徑、常數、logger
 │   ├── batch_manager.py # 佇列管理、批次追蹤
 │   ├── download_processor.py # 下載處理邏輯
-│   └── download_worker.py    # 背景下載 Worker
+│   ├── download_worker.py    # 背景下載 Worker
+│   └── permission_manager.py # 權限管理 (v4.0.0+)
 │
 ├── utils/              # 工具函式 (v3.4.0+)
 │   ├── __init__.py
 │   ├── helpers.py      # 純工具函式 (sanitize, progress bar)
-│   └── url_parser.py   # URL 解析
+│   ├── url_parser.py   # URL 解析
+│   └── user_display.py # 用戶資訊格式化 (v4.0.0+)
 │
 ├── services/           # 服務層 (v3.4.0+)
 │   ├── __init__.py
@@ -81,22 +89,23 @@ HentaiFetcher/
 │   └── tag_translator.py   # Tag 翻譯服務 (v3.5.0+)
 │
 ├── data/               # 資料檔案 (v3.5.0+)
-│   └── tag_dictionary.json # 英→繁中 Tag 翻譯字典
+│   ├── tag_dictionary.json # 英→繁中 Tag 翻譯字典
+│   └── permissions.json    # 權限設定 (v4.0.0+)
 │
 ├── bot/                # Discord Bot 模組
 │   ├── __init__.py
 │   ├── bot.py          # HentaiFetcherBot 類別 (v3.4.0+)
 │   ├── commands/       # 斜線指令模組 (v3.4.0+)
 │   │   ├── __init__.py
-│   │   ├── download_cmd.py   # /dl
-│   │   ├── search_cmd.py     # /search
-│   │   ├── read_cmd.py       # /read
-│   │   ├── random_cmd.py     # /random
-│   │   ├── list_cmd.py       # /list
-│   │   ├── admin_cmd.py      # /sync, /reindex, /cleanup
-│   │   ├── info_cmd.py       # /help, /ping, /version, /status
-│   │   └── tag.py            # /tag 指令群組 (v3.5.0+)
+│   │   ├── download.py       # /dl, /queue
+│   │   ├── info.py           # /help, /ping, /version, /status
+│   │   ├── library.py        # /list, /random, /search, /read, /fixcover, /cleanup, /reindex
+│   │   ├── admin.py          # /sync
+│   │   ├── permission.py     # /setrole (v4.0.0+)
+│   │   ├── user.py           # /user (v4.0.0+)
+│   │   └── tag.py            # /tag (v3.5.0+)
 │   └── views/          # UI 元件 (View/Button/Select)
+│       ├── __init__.py
 │       ├── base.py
 │       ├── search_view.py
 │       ├── read_view.py
@@ -104,16 +113,17 @@ HentaiFetcher/
 │       ├── download_view.py
 │       ├── list_view.py
 │       ├── cleanup_view.py
+│       ├── user_view.py      # UserListView (v4.0.0+)
 │       └── helpers.py
 │
 ├── config/
 │   ├── gallery-dl.conf # gallery-dl 設定
 │   └── bot.log         # 日誌檔案
-├── downloads/          # 最終輸出 (PDF + metadata)
-├── imported/           # Eagle 匯入後歸檔位置
+├── downloads/          # 最終輸出 (PDF + metadata) - 366 個本本
+├── imported.backup/    # Phase 8 備份資料夾 (81 個，已加入 .gitignore)
 ├── temp/               # 暫存下載檔案
 ├── memory-bank/        # Vibe Coding 文件
-└── nHentai-Auto-Importer/  # Eagle NAS 自動入庫插件
+└── nHentai-Auto-Importer/  # Eagle NAS 自動入庫插件 (已廢棄)
     ├── manifest.json   # 插件描述檔
     ├── index.html      # 插件 UI
     └── js/

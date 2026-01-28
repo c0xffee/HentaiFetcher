@@ -135,7 +135,7 @@
 ### Step 5.5: 簡化 run.py ✅
 - [x] run.py.bak - 原始檔案備份
 - [x] run_new.py - 簡化版 (~80 行)
-- [ ] 測試驗證後替換 run.py
+- [x] 測試驗證後替換 run.py (已完成，run.py 已是簡化版)
 
 ---
 

@@ -13,6 +13,7 @@
 | gallery-dl | latest | 漫畫網站下載器 |
 | pikepdf | latest | PDF 線性化 (Fast Web View) |
 | Pillow | latest | 圖片處理 + PDF 生成 |
+| img2pdf | latest | 圖片轉 PDF (Dockerfile 安裝) |
 | requests | latest | HTTP 請求 |
 | python-dotenv | latest | 環境變數載入 (開發用) |
 

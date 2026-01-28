@@ -7,9 +7,6 @@
 - /search - 搜尋本子
 - /read - 取得本子 PDF 連結
 - /fixcover - 補充封面
-- /cleanup - 清除已導入項目
-- /eagle - Eagle Library 統計
-- /reindex - 重建索引
 """
 
 import re
@@ -43,33 +40,18 @@ from utils.helpers import get_first_image_as_cover
 def setup_library_commands(bot):
     """設定庫管理相關指令到 Bot"""
     
-    @bot.tree.command(name='list', description='列出所有已下載的本子（包含 Eagle Library）')
+    @bot.tree.command(name='list', description='列出所有已下載的本子')
     async def list_command(interaction: discord.Interaction):
         """列出所有已下載的本子（分頁顯示）"""
         await interaction.response.defer()
         
         try:
-            from eagle_library import EagleLibrary
             from bot.views import PaginatedListView
             
             # 收集所有項目
-            items = []  # (gallery_id, title, source)
-            seen_ids = set()
+            items = []  # (gallery_id, title)
             
-            # 1. 從 Eagle Library 獲取
-            try:
-                eagle = EagleLibrary()
-                eagle_items = eagle.list_all()
-                for item in eagle_items:
-                    nid = item.get('nhentai_id', '')
-                    title = item.get('title', item.get('folder_name', ''))
-                    if nid:
-                        seen_ids.add(nid)
-                        items.append((nid, title, 'eagle'))
-            except Exception as e:
-                logger.debug(f"Eagle Library 載入失敗: {e}")
-            
-            # 2. 從 downloads 資料夾獲取（跳過已在 Eagle 中的）
+            # 從 downloads 資料夾獲取
             if DOWNLOAD_DIR.exists():
                 folders = [f for f in DOWNLOAD_DIR.iterdir() if f.is_dir()]
                 
@@ -97,12 +79,11 @@ def setup_library_commands(bot):
                         except:
                             pass
                     
-                    # 只加入不在 Eagle 中的
-                    if gallery_id and gallery_id not in seen_ids:
-                        items.append((gallery_id, title, 'downloads'))
-                        seen_ids.add(gallery_id)
-                    elif not gallery_id:
-                        items.append(('', title, 'downloads'))
+                    # 加入項目（無需去重）
+                    if gallery_id:
+                        items.append((gallery_id, title))
+                    else:
+                        items.append(('', title))
             
             if not items:
                 await interaction.followup.send("📂 目前沒有任何本子")
@@ -111,16 +92,8 @@ def setup_library_commands(bot):
             # 按號碼排序（從小到大）
             items.sort(key=lambda x: int(x[0]) if x[0].isdigit() else 0)
             
-            # 統計來源數量
-            eagle_count = sum(1 for _, _, src in items if src == 'eagle')
-            downloads_count = sum(1 for _, _, src in items if src == 'downloads')
-            
             # 建立分頁視圖
-            view = PaginatedListView(
-                items=items,
-                eagle_count=eagle_count,
-                downloads_count=downloads_count
-            )
+            view = PaginatedListView(items=items)
             
             # 發送帶有分頁的嵌入訊息
             await interaction.followup.send(embed=view.get_embed(), view=view)
@@ -129,17 +102,9 @@ def setup_library_commands(bot):
             logger.error(f"列出失敗: {e}")
             await interaction.followup.send(f"❌ 列出失敗: {e}")
     
-    @bot.tree.command(name='random', description='隨機顯示本子（預設雙來源）')
-    @app_commands.describe(
-        count='顯示數量 (1-5)',
-        source='來源：all=全部(預設), eagle=Eagle Library, downloads=下載資料夾'
-    )
-    @app_commands.choices(source=[
-        app_commands.Choice(name='🔀 全部 (預設)', value='all'),
-        app_commands.Choice(name='🦅 Eagle Library', value='eagle'),
-        app_commands.Choice(name='📁 下載資料夾', value='downloads'),
-    ])
-    async def random_command(interaction: discord.Interaction, count: int = 1, source: str = 'all'):
+    @bot.tree.command(name='random', description='隨機顯示本子')
+    @app_commands.describe(count='顯示數量 (1-5)')
+    async def random_command(interaction: discord.Interaction, count: int = 1):
         """隨機顯示本子 (優化版)"""
         await interaction.response.defer()
         
@@ -152,27 +117,14 @@ def setup_library_commands(bot):
             # 快速獲取 ID 列表 (不載入完整資訊)
             all_ids = []
             
-            if source in ("all", "eagle"):
-                try:
-                    from eagle_library import EagleLibrary
-                    eagle = EagleLibrary()
-                    index = eagle._load_index()
-                    for entry in index.get("imports", {}).values():
-                        nid = entry.get("nhentaiId")
-                        if nid and nid not in all_ids:
-                            all_ids.append(nid)
-                except Exception as e:
-                    logger.debug(f"Eagle 索引讀取錯誤: {e}")
-            
-            if source in ("all", "downloads"):
-                try:
-                    if DOWNLOAD_DIR.exists():
-                        for folder in DOWNLOAD_DIR.iterdir():
-                            if folder.is_dir() and folder.name.isdigit():
-                                if folder.name not in all_ids:
-                                    all_ids.append(folder.name)
-                except Exception as e:
-                    logger.debug(f"Downloads 目錄讀取錯誤: {e}")
+            # 從 downloads 快速獲取 ID 列表
+            try:
+                if DOWNLOAD_DIR.exists():
+                    for folder in DOWNLOAD_DIR.iterdir():
+                        if folder.is_dir() and folder.name.isdigit():
+                            all_ids.append(folder.name)
+            except Exception as e:
+                logger.debug(f"Downloads 目錄讀取錯誤: {e}")
             
             if not all_ids:
                 await interaction.followup.send("📂 沒有任何本子可供選擇")
@@ -198,64 +150,25 @@ def setup_library_commands(bot):
             logger.error(f"隨機顯示失敗: {e}")
             await interaction.followup.send(f"❌ 隨機顯示失敗: {e}")
     
-    @bot.tree.command(name='search', description='搜尋本子 (Eagle Library + 下載資料夾)')
-    @app_commands.describe(
-        query='搜尋關鍵字或 nhentai ID',
-        source='搜尋來源 (預設: all)'
-    )
-    @app_commands.choices(source=[
-        app_commands.Choice(name="全部", value="all"),
-        app_commands.Choice(name="Eagle Library", value="eagle"),
-        app_commands.Choice(name="下載資料夾", value="downloads"),
-    ])
-    async def search_command(
-        interaction: discord.Interaction, 
-        query: str,
-        source: str = "all"
-    ):
-        """搜尋本子 (支援雙來源)"""
+    @bot.tree.command(name='search', description='搜尋本子')
+    @app_commands.describe(query='搜尋關鍵字或 nhentai ID')
+    async def search_command(interaction: discord.Interaction, query: str):
+        """搜尋本子"""
         await interaction.response.defer()
         
         try:
             query = query.strip()
             results = []
             
-            # 搜尋 Eagle Library
-            if source in ['all', 'eagle']:
-                try:
-                    from eagle_library import EagleLibrary
-                    eagle = EagleLibrary()
-                    
-                    if query.isdigit():
-                        result = eagle.find_by_nhentai_id(query)
-                        if result:
-                            result['source'] = 'eagle'
-                            results.append(result)
-                    else:
-                        eagle_results = eagle.find_by_title(query)
-                        for r in eagle_results:
-                            r['source'] = 'eagle'
-                            results.append(r)
-                except Exception as e:
-                    logger.debug(f"Eagle 搜尋錯誤: {e}")
-            
             # 搜尋 downloads 資料夾
-            if source in ['all', 'downloads']:
-                if query.isdigit():
-                    # 用 ID 搜尋
-                    for item in get_all_downloads_items():
-                        if item.get('nhentai_id') == query:
-                            # 避免重複（Eagle 已經有這個 ID）
-                            if not any(r.get('nhentai_id') == query and r.get('source') == 'eagle' for r in results):
-                                results.append(item)
-                else:
-                    # 用關鍵字搜尋
-                    download_results = search_in_downloads(query)
-                    for item in download_results:
-                        # 避免 ID 重複
-                        item_id = item.get('nhentai_id')
-                        if not any(r.get('nhentai_id') == item_id for r in results):
-                            results.append(item)
+            if query.isdigit():
+                # 用 ID 搜尋
+                for item in get_all_downloads_items():
+                    if item.get('nhentai_id') == query:
+                        results.append(item)
+            else:
+                # 用關鍵字搜尋
+                results = search_in_downloads(query)
             
             # 顯示搜尋類型
             if query.isdigit():
@@ -263,10 +176,8 @@ def setup_library_commands(bot):
             else:
                 search_type = f"`{query}`"
             
-            source_label = {"all": "全部", "eagle": "Eagle", "downloads": "下載區"}.get(source, source)
-            
             if not results:
-                await interaction.followup.send(f"🔍 在 **{source_label}** 中找不到符合 {search_type} 的結果")
+                await interaction.followup.send(f"🔍 找不到符合 {search_type} 的結果")
                 return
             
             total = len(results)
@@ -280,11 +191,11 @@ def setup_library_commands(bot):
                 from bot.views import SearchResultView
                 
                 # 傳入全部結果，View 會處理分頁
-                view = SearchResultView(results, query, source, search_type="keyword")
+                view = SearchResultView(results, query, search_type="keyword")
                 await interaction.followup.send(embed=view.get_embed(), view=view)
             else:
                 # 詳細模式：類似 random 的顯示方式
-                await interaction.followup.send(f"🔍 **{source_label}** 中找到 {total} 個結果 - {search_type}")
+                await interaction.followup.send(f"🔍 找到 {total} 個結果 - {search_type}")
                 
                 for item in display_results:
                     title = item.get('title', '未知')
@@ -658,177 +569,4 @@ def setup_library_commands(bot):
             logger.error(f"補充封面失敗: {e}")
             await interaction.channel.send(f"❌ 補充封面失敗: {e}")
     
-    @bot.tree.command(name='cleanup', description='清除 imported 資料夾中已導入 Eagle 的項目')
-    async def cleanup_command(interaction: discord.Interaction):
-        """清除 imported 資料夾中已導入到 Eagle 的項目"""
-        # 檢查管理員權限
-        if not permission_manager.is_admin(interaction.user):
-            await interaction.response.send_message(
-                "❌ 此指令僅限管理員使用。", ephemeral=True
-            )
-            return
-        
-        await interaction.response.defer()
-        
-        try:
-            # imported 資料夾路徑
-            imported_dir = Path(DOWNLOAD_DIR).parent / 'imported'
-            
-            if not imported_dir.exists():
-                await interaction.followup.send("📂 imported 資料夾不存在")
-                return
-            
-            # 獲取 Eagle 索引
-            from eagle_library import EagleLibrary
-            eagle = EagleLibrary()
-            
-            # 先執行 reindex 確保索引最新
-            await interaction.followup.send("🔄 正在掃描並比對 Eagle Library...")
-            eagle.rebuild_index()
-            
-            folders = [f for f in imported_dir.iterdir() if f.is_dir()]
-            can_delete = []  # 可以刪除的資料夾 (已在 Eagle 中)
-            not_in_eagle = []  # 不在 Eagle 中的資料夾
-            
-            for folder in folders:
-                folder_name = folder.name
-                
-                # 嘗試從資料夾名稱提取 gallery_id
-                gallery_id = None
-                
-                # 方式 1: 純數字資料夾名
-                if folder_name.isdigit():
-                    gallery_id = folder_name
-                else:
-                    # 方式 2: 從 metadata.json 讀取
-                    metadata_path = folder / 'metadata.json'
-                    if metadata_path.exists():
-                        try:
-                            with open(metadata_path, 'r', encoding='utf-8') as f:
-                                metadata = json.load(f)
-                                gallery_id = metadata.get('gallery_id') or metadata.get('nhentai_id')
-                        except:
-                            pass
-                
-                if gallery_id:
-                    # 檢查是否在 Eagle 中
-                    result = eagle.find_by_nhentai_id(str(gallery_id))
-                    if result:
-                        can_delete.append((folder, gallery_id, result.get('title', '')[:30]))
-                    else:
-                        not_in_eagle.append((folder, gallery_id))
-                else:
-                    # 沒有 ID 的資料夾，用標題搜尋
-                    results = eagle.find_by_title(folder_name[:50])
-                    if results:
-                        can_delete.append((folder, None, folder_name[:30]))
-                    else:
-                        not_in_eagle.append((folder, None))
-            
-            if not can_delete:
-                msg = f"✅ 沒有可清除的項目\n"
-                msg += f"📁 imported 資料夾共 {len(folders)} 個項目\n"
-                msg += f"⚠️ 其中 {len(not_in_eagle)} 個尚未導入 Eagle"
-                await interaction.channel.send(msg)
-                return
-            
-            # 顯示將要刪除的資料夾
-            msg = f"🔍 發現 **{len(can_delete)}** 個已導入 Eagle 的項目可清除：\n\n"
-            for folder, gid, title in can_delete[:10]:
-                if gid:
-                    msg += f"• `#{gid}` {title}\n"
-                else:
-                    msg += f"• {title}\n"
-            if len(can_delete) > 10:
-                msg += f"... 還有 {len(can_delete) - 10} 個\n"
-            
-            msg += f"\n📊 統計：已導入 {len(can_delete)} 個，未導入 {len(not_in_eagle)} 個"
-            msg += "\n\n⚠️ **注意：只會刪除已確認導入 Eagle 的項目**"
-            msg += "\n💡 未導入的項目會被保留"
-            
-            # 使用按鈕確認
-            from bot.views import CleanupConfirmView
-            view = CleanupConfirmView(
-                can_delete=can_delete,
-                not_in_eagle=not_in_eagle,
-                user_id=interaction.user.id
-            )
-            
-            await interaction.channel.send(msg, view=view)
-            
-        except Exception as e:
-            logger.error(f"清除重複失敗: {e}")
-            await interaction.followup.send(f"❌ 清除失敗: {e}")
-    
-    @bot.tree.command(name='eagle', description='顯示 Eagle Library 統計')
-    async def eagle_stats_command(interaction: discord.Interaction):
-        """顯示 Eagle Library 統計"""
-        await interaction.response.defer()
-        
-        try:
-            from eagle_library import EagleLibrary
-            eagle = EagleLibrary()
-            
-            stats = eagle.get_stats()
-            
-            embed = discord.Embed(
-                title="🦅 Eagle Library 統計",
-                color=discord.Color.gold()
-            )
-            
-            embed.add_field(name="📚 已匯入", value=f"`{stats['total_count']}` 本", inline=True)
-            embed.add_field(name="🔢 有 ID", value=f"`{stats['with_nhentai_id']}` 本", inline=True)
-            
-            if stats.get('last_updated'):
-                from datetime import datetime
-                try:
-                    dt = datetime.fromisoformat(stats['last_updated'].replace('Z', '+00:00'))
-                    embed.add_field(
-                        name="🕐 最後更新",
-                        value=dt.strftime("%Y-%m-%d %H:%M"),
-                        inline=True
-                    )
-                except:
-                    pass
-            
-            embed.set_footer(text="使用 /search <關鍵字> 搜尋 | /read <ID> 取得連結 | /reindex 重建索引")
-            
-            await interaction.followup.send(embed=embed)
-            
-        except ImportError:
-            await interaction.followup.send("❌ Eagle Library 模組未安裝")
-        except Exception as e:
-            logger.error(f"統計失敗: {e}")
-            await interaction.followup.send(f"❌ 統計失敗: {e}")
-    
-    @bot.tree.command(name='reindex', description='重建 Eagle Library 索引')
-    async def reindex_command(interaction: discord.Interaction):
-        """重建 Eagle Library 索引"""
-        # 檢查管理員權限
-        if not permission_manager.is_admin(interaction.user):
-            await interaction.response.send_message(
-                "❌ 此指令僅限管理員使用。", ephemeral=True
-            )
-            return
-        
-        await interaction.response.defer()
-        
-        try:
-            from eagle_library import EagleLibrary
-            eagle = EagleLibrary()
-            
-            await interaction.followup.send("🔄 正在掃描 Eagle Library...")
-            
-            added = eagle.rebuild_index()
-            stats = eagle.get_stats()
-            
-            if added > 0:
-                await interaction.channel.send(f"✅ 索引重建完成！\n📥 新增 `{added}` 個項目\n📚 總計 `{stats['total_count']}` 本")
-            else:
-                await interaction.channel.send(f"✅ 索引已是最新！\n📚 總計 `{stats['total_count']}` 本")
-            
-        except ImportError:
-            await interaction.followup.send("❌ Eagle Library 模組未安裝")
-        except Exception as e:
-            logger.error(f"重建索引失敗: {e}")
-            await interaction.followup.send(f"❌ 重建索引失敗: {e}")
+

@@ -35,17 +35,11 @@
 
 ## External Integrations
 - **Discord API**: Bot 指令與訊息互動
-- **Eagle**: 透過 metadata.json 匯入收藏
-- **Eagle Plugin API**: 背景服務自動匯入 PDF 與 metadata
 
-## Eagle Auto-Importer 插件
-- **類型**: Background Service
-- **執行環境**: Eagle Plugin API (基於 Node.js)
-- **監控路徑**: `Z:\HentaiFetcher\downloads` (映射磁碟機)
-- **歸檔路徑**: `Z:\HentaiFetcher\imported`
-- **索引檔案**: `Z:\HentaiFetcher\imports-index.json`
-- **掃描間隔**: 30 秒
-- **注意**: Eagle API 不支援 UNC 路徑，必須使用映射磁碟機
+## Removed Features (已移除功能)
+- ❌ **Eagle Integration**: Phase 9 已完全移除 Eagle 整合功能
+- ❌ **Eagle Auto-Importer Plugin**: 不再使用
+- ❌ **Eagle Plugin API**: 不再依賴
 
 ## Development Environment
 - **IDE**: VS Code + GitHub Copilot
@@ -138,7 +132,7 @@ HentaiFetcher/
 │   ├── commands/       # 斜線指令模組
 │   │   ├── download.py # /dl, /queue
 │   │   ├── info.py     # /ping, /version, /status, /help
-│   │   ├── library.py  # /list, /random, /search, /read...
+│   │   ├── library.py  # /list, /random, /search, /read, /fixcover
 │   │   └── admin.py    # /sync
 │   └── views/          # Discord UI 元件
 │       ├── base.py
@@ -147,10 +141,9 @@ HentaiFetcher/
 │       ├── random_view.py
 │       ├── download_view.py
 │       ├── list_view.py
-│       ├── cleanup_view.py
 │       └── helpers.py
-├── eagle_library.py    # Eagle Library 操作
 └── memory-bank/        # 專案文件
+    └── archived-scripts/  # 歸檔腳本 (Phase 8/9)
 ```
 
 ## Future Considerations (未來考量)

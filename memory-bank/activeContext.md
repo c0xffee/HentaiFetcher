@@ -3,12 +3,32 @@
 ## Current Focus (目前焦點)
 - ✅ **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0** - 已完成
 - ✅ **Phase 8: Eagle Reverse Migration (Eagle 反向遷移)** - 已完成
-  - 📋 **當前狀態**: 已將 220 個本本從 Eagle 遷移回 downloads/，Eagle 整合功能已移除
-  - 📦 **新儲存政策**: 所有本本統一存放於 downloads/ 資料夾（366 個）
-  - 🗂️ **資料分佈**: downloads/ (366) + imported.backup/ (81 備份)
-  - 🔒 **完整性**: 0 失敗，100% 成功率，所有 metadata 完整保留
+- 🔄 **Phase 9: Complete Eagle Removal (完全移除 Eagle 功能)** - 進行中
+  - 📋 **目標**: 完全移除所有 Eagle 相關程式碼、指令、UI 元件
+  - 🎯 **範圍**: /eagle, /cleanup, /reindex 指令 + Eagle 整合邏輯
+  - 🗂️ **清理**: eagle_library.py, cleanup_view.py, imported.backup/
+  - 📦 **最終架構**: 純 downloads/ 架構（366 個本本）
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-29 完成 Phase 9.1 - Remove Eagle Commands
+  - **移除指令**: /eagle, /cleanup, /reindex (3 個指令完全移除)
+  - **簡化指令**: /list (移除 Eagle Library 整合)
+  - **簡化指令**: /random (移除 source 參數)
+  - **簡化指令**: /search (移除 source 參數和 Eagle 查詢)
+  - **修改檔案**: bot/commands/library.py (~200 行刪減)
+  - **進度**: Step 9.1-9.4 部分完成 (60%)
+  - **待續**: Step 9.2-9.8 細節優化
+
+- [ ] 2026-01-29 開始 Phase 9 - Complete Eagle Removal
+  - **需求訪談完成**: 確認移除範圍與策略
+  - **移除指令**: /eagle, /cleanup, /reindex (3 個)
+  - **簡化指令**: /list, /random, /search, /read, /fixcover (移除 source 參數)
+  - **刪除檔案**: eagle_library.py, cleanup_view.py
+  - **清理資料**: imported.backup/ (81 個檔案)
+  - **歸檔腳本**: Eagle 遷移工具移至 memory-bank/archived-scripts/
+  - **更新文件**: Memory Bank + README + Dockerfile + docker-compose.yml
+  - **預期結果**: 純 downloads/ 架構，移除所有 Eagle 依賴
+
 - [x] 2026-01-29 完成 Phase 8 - Eagle Reverse Migration
   - **步驟**: 全部 7 個步驟完成
   - **遷移數量**: 220 個項目從 Eagle Library → downloads/
@@ -426,9 +446,10 @@
   - `/dl` 指令加入 `force` 參數強制重新下載
 
 ## Next Steps (下一步)
-- [ ] 測試 run_new.py 功能是否正常
-- [ ] 確認所有斜線指令可正常運作
-- [ ] 合併到 main 分支
+- [ ] 執行 Phase 9 程式碼實作
+- [ ] 測試所有簡化後的指令功能
+- [ ] 驗證 Docker 啟動正常
+- [ ] Git 提交並合併到 main 分支
 
 ## Notes (備註)
 - 專案版本：v3.4.0 (模組化版本)

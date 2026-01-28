@@ -582,4 +582,88 @@ managed in downloads/ folder only.
 
 ---
 
+## 🧹 Phase 9: Complete Eagle Removal (完全移除 Eagle 功能) ⏳ 進行中
+> 完全移除所有 Eagle 相關程式碼、指令、UI 元件，統一使用 downloads/ 架構
+
+### Background (背景)
+- **決策時間**: 2026-01-29
+- **原因**: Phase 8 已將所有資料遷移回 downloads/，Eagle 整合功能已無存在意義
+- **目標**: 簡化系統架構，移除所有 Eagle 依賴，降低維護成本
+
+### Step 9.1: 移除 Bot 指令中的 Eagle 整合 ✅ 部分完成
+- [x] 完全移除 `/eagle` 指令 (eagle_stats_command)
+- [x] 完全移除 `/cleanup` 指令 (cleanup_command)
+- [x] 完全移除 `/reindex` 指令 (reindex_command)
+- [x] 簡化 `/list` 指令 - 移除 Eagle Library 整合、來源統計
+- [x] 簡化 `/random` 指令 - 移除 source 參數、Eagle 查詢
+- [x] 簡化 `/search` 指令 - 移除 source 參數、Eagle 查詢
+- [ ] 簡化 `/read` 指令 - 移除 Eagle web_url 邏輯、來源標記 (待續)
+- [ ] 簡化 `/fixcover` 指令 - 只掃描 downloads/ (待續)
+- **修改檔案**: bot/commands/library.py (~200 行刪減)
+- **進度**: 6/8 子項完成
+
+### Step 9.2: 移除 UI 元件中的 Eagle 邏輯 ⏳
+- [ ] bot/views/helpers.py - 移除 source 參數、Eagle web_url 邏輯
+- [ ] bot/views/read_view.py - 移除 source, web_url 參數
+- [ ] bot/views/paginated_list_view.py - 移除 eagle_count, downloads_count
+- [ ] bot/views/__init__.py - 移除 CleanupConfirmView 匯出
+- [ ] 刪除 bot/views/cleanup_view.py
+- **修改檔案**: 4 個，刪除 1 個
+
+### Step 9.3: 移除服務層的 Eagle 整合 ⏳
+- [ ] services/index_service.py - get_all_downloads_items() 移除 Eagle 整合
+- [ ] services/index_service.py - search_in_downloads() 移除 source_filter
+- [ ] services/index_service.py - find_item_by_id() 移除 Eagle 查詢
+- **修改檔案**: services/index_service.py (~200 行刪減)
+
+### Step 9.4: 更新 Help 文件 ⏳
+- [ ] bot/commands/info.py - 移除「Eagle 相容」描述
+- [ ] bot/commands/info.py - 移除 /eagle, /cleanup, /reindex 說明
+- [ ] bot/commands/info.py - 移除來源篩選說明
+- [ ] bot/commands/info.py - 區塊標題改為「📚 下載管理」
+- **修改檔案**: bot/commands/info.py
+
+### Step 9.5: 移除基礎設施檔案 ⏳
+- [ ] 刪除 eagle_library.py
+- [ ] 刪除 bot/views/cleanup_view.py
+- [ ] 更新 Dockerfile - 移除 COPY eagle_library.py
+- [ ] 更新 docker-compose.yml - 移除 Eagle volume 掛載
+- [ ] 歸檔工具腳本至 memory-bank/archived-scripts/
+  - eagle_migration_analysis.py
+  - reverse_eagle_migration.py
+  - eagle_migration_analysis.json
+  - migration_*.json
+- **刪除檔案**: 2 個
+- **歸檔檔案**: 4 個
+- **修改檔案**: Dockerfile, docker-compose.yml
+
+### Step 9.6: 清理 imported.backup 和舊檔案 ⏳
+- [ ] 刪除 imported.backup/ 資料夾 (81 個檔案)
+- [ ] 刪除 imports-index.json.backup
+- [ ] 刪除 imports-index.json.old
+- [ ] 保留 imports-index.json (空檔案)
+- **清理**: ~81 個檔案
+
+### Step 9.7: 更新 Memory Bank 文件 ⏳
+- [x] activeContext.md - 新增 Phase 9 記錄
+- [x] implementation-plan.md - 新增 Phase 9 步驟
+- [x] systemPatterns.md - 更新檔案結構、移除 Eagle 說明
+- [x] productContext.md - 確認 Anti-Scope
+- [x] techContext.md - 移除 Eagle 依賴說明
+- **更新檔案**: 5 個 Memory Bank 文件
+
+### Step 9.8: 更新 README 和其他文件 ⏳
+- [ ] README.md - 移除 /eagle, /cleanup, /reindex 說明
+- [ ] README.md - 移除來源篩選功能說明
+- [ ] README.md - 更新架構說明
+- **更新檔案**: README.md
+
+### Step 9.9: Git 提交 ⏳
+- [ ] Git 刪除檔案: eagle_library.py, bot/views/cleanup_view.py
+- [ ] Git 移動檔案: 遷移工具 → memory-bank/archived-scripts/
+- [ ] Git 提交: 所有程式碼 + 文件變更
+- **Commit Message**: "feat: complete Eagle removal - Phase 9"
+
+---
+
 ## 📝 Changelog Summary

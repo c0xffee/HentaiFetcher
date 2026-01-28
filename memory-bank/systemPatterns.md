@@ -116,12 +116,8 @@ temp/                   # 下載暫存 (自動清理)
 ```
 HentaiFetcher/
 ├── run.py              # 啟動器 (Entry Point, ~80 lines)
-├── eagle_library.py    # Eagle Library 操作模組 (已保留但不使用)
 ├── migrate_existing_downloads.py  # v4.0.0 初始化腳本 (一次性)
-├── eagle_migration_analysis.py    # Phase 8 遷移分析工具 (一次性)
-├── reverse_eagle_migration.py     # Phase 8 反向遷移工具 (一次性)
-├── view_analysis.py    # Phase 8 報告檢視工具 (一次性)
-├── imports-index.json  # 已清空 (Phase 8)
+├── imports-index.json  # 已清空 (Phase 8，保留空檔)
 ├── Dockerfile          # Docker 映像定義
 ├── docker-compose.yml  # Docker Compose 設定
 ├── .env                # 環境變數 (DISCORD_TOKEN)
@@ -160,7 +156,7 @@ HentaiFetcher/
 │   │   ├── __init__.py
 │   │   ├── download.py       # /dl, /queue
 │   │   ├── info.py           # /help, /ping, /version, /status
-│   │   ├── library.py        # /list, /random, /search, /read, /fixcover, /cleanup, /reindex
+│   │   ├── library.py        # /list, /random, /search, /read, /fixcover
 │   │   ├── admin.py          # /sync
 │   │   ├── permission.py     # /setrole (v4.0.0+)
 │   │   ├── user.py           # /user (v4.0.0+)
@@ -173,7 +169,6 @@ HentaiFetcher/
 │       ├── random_view.py
 │       ├── download_view.py
 │       ├── list_view.py
-│       ├── cleanup_view.py
 │       ├── user_view.py      # UserListView (v4.0.0+)
 │       └── helpers.py
 │
@@ -181,14 +176,13 @@ HentaiFetcher/
 │   ├── gallery-dl.conf # gallery-dl 設定
 │   └── bot.log         # 日誌檔案
 ├── downloads/          # 最終輸出 (PDF + metadata) - 366 個本本
-├── imported.backup/    # Phase 8 備份資料夾 (81 個，已加入 .gitignore)
 ├── temp/               # 暫存下載檔案
-├── memory-bank/        # Vibe Coding 文件
-└── nHentai-Auto-Importer/  # Eagle NAS 自動入庫插件 (已廢棄)
-    ├── manifest.json   # 插件描述檔
-    ├── index.html      # 插件 UI
-    └── js/
-        └── plugin.js   # 插件核心邏輯
+└── memory-bank/        # Vibe Coding 文件
+    └── archived-scripts/  # 歸檔的工具腳本 (Phase 8/9)
+        ├── eagle_migration_analysis.py
+        ├── reverse_eagle_migration.py
+        ├── eagle_migration_analysis.json
+        └── migration_*.json
 ```
 
 ## Git Workflow Standards

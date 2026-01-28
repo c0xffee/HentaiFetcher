@@ -1,0 +1,1338 @@
+{
+  "timestamp": "2026-01-29T01:05:09.434308",
+  "mode": "execute",
+  "total_items": 220,
+  "duplicates_found": 70,
+  "results": {
+    "success": [
+      {
+        "nhentai_id": "435252",
+        "eagle_item_id": "MJW11DIECDOFY",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "144257",
+        "eagle_item_id": "MJW11F302B3VB",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "612615",
+        "eagle_item_id": "MJW11GH2BSBR8",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "486715",
+        "eagle_item_id": "MJW11IX22MFP1",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "581037",
+        "eagle_item_id": "MJW11KJU3IQ7K",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "526446",
+        "eagle_item_id": "MJW11KLDF2REI",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "427190",
+        "eagle_item_id": "MJW11N4ZQMTYH",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "552183",
+        "eagle_item_id": "MJW11P6AC552K",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "609168",
+        "eagle_item_id": "MJW11P714EKKE",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "484570",
+        "eagle_item_id": "MJW11RQ6QFBJ1",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "617888",
+        "eagle_item_id": "MJW11SFSSPKC2",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "613730",
+        "eagle_item_id": "MJW11TJ2H55CB",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "618419",
+        "eagle_item_id": "MJW11UGQ0FN1G",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "408826",
+        "eagle_item_id": "MJW11WD4JDOSG",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "613358",
+        "eagle_item_id": "MJW11WZ42J6PP",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "553437",
+        "eagle_item_id": "MJW11YG4UI8GD",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "421633",
+        "eagle_item_id": "MJW11YSP9MSKO",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "607769",
+        "eagle_item_id": "MJW11ZUKWV2JG",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "371584",
+        "eagle_item_id": "MJW12248DP6Z6",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "368693",
+        "eagle_item_id": "MJW12404RLS3P",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "617022",
+        "eagle_item_id": "MJW124YAUG005",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "507461",
+        "eagle_item_id": "MJW127D5JGROR",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "615270",
+        "eagle_item_id": "MJW2FKNGRCS60",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "547997",
+        "eagle_item_id": "MJW3NIYB71YA9",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "597665",
+        "eagle_item_id": "MJW3Y2CC3EQOZ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "185223",
+        "eagle_item_id": "MJW3YVE3QPWTA",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "115105",
+        "eagle_item_id": "MJWRV5YXVZ3QL",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "142825",
+        "eagle_item_id": "MJWRV7I05O1GN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "169091",
+        "eagle_item_id": "MJWRV8ND0YL3B",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "183679",
+        "eagle_item_id": "MJWRVBQQA1LKU",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "183925",
+        "eagle_item_id": "MJWRVDBAYT6R5",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "196971",
+        "eagle_item_id": "MJWRVEC2ZL8E2",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "206996",
+        "eagle_item_id": "MJWRVFHC8KMC5",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "228992",
+        "eagle_item_id": "MJWRXSGNKWPBI",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "231781",
+        "eagle_item_id": "MJWRXTP10X75V",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "234786",
+        "eagle_item_id": "MJWRXU67HJBU7",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "235588",
+        "eagle_item_id": "MJWRXV3H5L0HW",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "251948",
+        "eagle_item_id": "MJWRXVZJD6HXL",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "253197",
+        "eagle_item_id": "MJWRXWW4JSV5T",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "253199",
+        "eagle_item_id": "MJWRXXS18SL7J",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "253200",
+        "eagle_item_id": "MJWRXYQPLS7FB",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "258253",
+        "eagle_item_id": "MJWRY0H8U5FBA",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "258302",
+        "eagle_item_id": "MJWRY1D0RK3QW",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "258945",
+        "eagle_item_id": "MJWRY27ZIKBHE",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "282433",
+        "eagle_item_id": "MJWRY350QGPNL",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "290293",
+        "eagle_item_id": "MJWRY414RZ0H6",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "297502",
+        "eagle_item_id": "MJWRY4XE7Y6LZ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "312724",
+        "eagle_item_id": "MJWRY5UCR5C99",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "317039",
+        "eagle_item_id": "MJWRY6FF7BKUN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "321333",
+        "eagle_item_id": "MJWRY7VO81DKR",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "322321",
+        "eagle_item_id": "MJWRY8RBTM7SH",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "324438",
+        "eagle_item_id": "MJWRYAOBZMRL9",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "330049",
+        "eagle_item_id": "MJWRYBNHVA6IY",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "339460",
+        "eagle_item_id": "MJWRYDCWK0HPH",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "342147",
+        "eagle_item_id": "MJWRYF9HHELV5",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "346410",
+        "eagle_item_id": "MJWRYHGBENJWN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "348047",
+        "eagle_item_id": "MJWRYICZCHSN4",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "357804",
+        "eagle_item_id": "MJWRYJHSJ0L1T",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "382302",
+        "eagle_item_id": "MJWRYL7BKRF46",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "383376",
+        "eagle_item_id": "MJWRYM03GC526",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "384237",
+        "eagle_item_id": "MJWRYMXD4P4PZ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "388723",
+        "eagle_item_id": "MJWRYNU0G610L",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "389627",
+        "eagle_item_id": "MJWRYOSZLQEZF",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "397899",
+        "eagle_item_id": "MJWRYPNNKF3VF",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "399993",
+        "eagle_item_id": "MJWRYQLMKL31Z",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "400016",
+        "eagle_item_id": "MJWRYRIA2M4GZ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "400625",
+        "eagle_item_id": "MJWRYSFKO4DG5",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "402387",
+        "eagle_item_id": "MJWRYTAYT700D",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "409195",
+        "eagle_item_id": "MJWRYU8OH5RK8",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "409728",
+        "eagle_item_id": "MJWRYV693GJ6K",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "419373",
+        "eagle_item_id": "MJWRYW3CPC9G1",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "419546",
+        "eagle_item_id": "MJWRYX1EGGBSS",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "421476",
+        "eagle_item_id": "MJWRYXJ6UHOG4",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "429417",
+        "eagle_item_id": "MJWRYYDNDZUVG",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "430036",
+        "eagle_item_id": "MJWRZ0ORERDYI",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "432205",
+        "eagle_item_id": "MJWRZ1O2UM188",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "436229",
+        "eagle_item_id": "MJWRZ3K6Z47W7",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "439724",
+        "eagle_item_id": "MJWRZ4D15DB7D",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "440030",
+        "eagle_item_id": "MJWRZ5Y5J6EEU",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "440633",
+        "eagle_item_id": "MJWRZ6QSA8G9R",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "456168",
+        "eagle_item_id": "MJWRZ88XIH6JK",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "460024",
+        "eagle_item_id": "MJWRZAFGIX22S",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "461066",
+        "eagle_item_id": "MJWRZBG2KN1ZV",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "465703",
+        "eagle_item_id": "MJWRZCD18ZFA6",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "466823",
+        "eagle_item_id": "MJWRZDW5MRGKF",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "467789",
+        "eagle_item_id": "MJWRZEQZ3SB35",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "478306",
+        "eagle_item_id": "MJWRZH3G7YFSS",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "480130",
+        "eagle_item_id": "MJWRZHZX1WTYU",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "480230",
+        "eagle_item_id": "MJWRZJMBGJ4PY",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "490509",
+        "eagle_item_id": "MJWRZK55MF6BN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "490661",
+        "eagle_item_id": "MJWRZL8DBPMCS",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "502857",
+        "eagle_item_id": "MJWRZNC5OR3ON",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "506900",
+        "eagle_item_id": "MJWRZO9M5LDG3",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "517714",
+        "eagle_item_id": "MJWRZPDVU4HVH",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "518682",
+        "eagle_item_id": "MJWRZR8BFF52S",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "518699",
+        "eagle_item_id": "MJWRZS2G45VVM",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "521945",
+        "eagle_item_id": "MJWRZU4I2JB5H",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "522897",
+        "eagle_item_id": "MJWRZV9MK33JB",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "523050",
+        "eagle_item_id": "MJWRZWIE7R39W",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "525474",
+        "eagle_item_id": "MJWRZY46XLOW3",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "529410",
+        "eagle_item_id": "MJWS00W3V8N5B",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "530128",
+        "eagle_item_id": "MJWS024RFKCNJ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "533488",
+        "eagle_item_id": "MJWS03PY8OQJ1",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "534912",
+        "eagle_item_id": "MJWS04XU8A3V2",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "540239",
+        "eagle_item_id": "MJWS06DBHUER3",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "541352",
+        "eagle_item_id": "MJWS074E93K7E",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "541565",
+        "eagle_item_id": "MJWS07W63CRHC",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "542155",
+        "eagle_item_id": "MJWS08COJT4PZ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "542511",
+        "eagle_item_id": "MJWS09FND6KJG",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "542958",
+        "eagle_item_id": "MJWS0BPHD3GPN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "547096",
+        "eagle_item_id": "MJWS0C9DNTLKW",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "547197",
+        "eagle_item_id": "MJWS0EOFKBBJV",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "558819",
+        "eagle_item_id": "MJWS0FAR70QA8",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "572286",
+        "eagle_item_id": "MJWS0G49U7QWH",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "572511",
+        "eagle_item_id": "MJWS0GRQEH9VN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "574468",
+        "eagle_item_id": "MJWS0IU48KDXV",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "584304",
+        "eagle_item_id": "MJWS0JEK1VBJV",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "590314",
+        "eagle_item_id": "MJWS0K3TMTPVU",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "590947",
+        "eagle_item_id": "MJWS0LK60ITWU",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "593762",
+        "eagle_item_id": "MJWS0NJEX8Q3J",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "594263",
+        "eagle_item_id": "MJWS0PXD6J0W3",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "599297",
+        "eagle_item_id": "MJWS0RZ1VGDO1",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "608713",
+        "eagle_item_id": "MJWS0SSKAQTXE",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "610251",
+        "eagle_item_id": "MJWS0TK07PRFC",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "611388",
+        "eagle_item_id": "MJWS0VS9QM2K7",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "612020",
+        "eagle_item_id": "MJWS0XQIQ52RF",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "612079",
+        "eagle_item_id": "MJWS0YDKFPSRB",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "61238",
+        "eagle_item_id": "MJWS0Z7IEVDMQ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "613308",
+        "eagle_item_id": "MJWS108QDDI1A",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "614597",
+        "eagle_item_id": "MJWS1175EX05M",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "614695",
+        "eagle_item_id": "MJWS12X19GFF3",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "615785",
+        "eagle_item_id": "MJWS13HYX5C0H",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "72986",
+        "eagle_item_id": "MJWS143PP589T",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "595311",
+        "eagle_item_id": "MJWSZN3M6AAGU",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "601092",
+        "eagle_item_id": "MJWZWEGMAZ7D9",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "598825",
+        "eagle_item_id": "MJWZWLTHJ6ECC",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "468154",
+        "eagle_item_id": "MJWZWNV6HP9G9",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "600129",
+        "eagle_item_id": "MJWZX1JOR7GWX",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "612346",
+        "eagle_item_id": "MJWZX53AVSZD7",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "358055",
+        "eagle_item_id": "MJWZX6O8L0VPP",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "496056",
+        "eagle_item_id": "MJWZXA0GBQ9JV",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "456620",
+        "eagle_item_id": "MJWZXB79AEIYD",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "516961",
+        "eagle_item_id": "MJWZXDXIA85KP",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "609688",
+        "eagle_item_id": "MJWZXF1HKEKY2",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "618300",
+        "eagle_item_id": "MJWZXFQ1D2B2K",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "619156",
+        "eagle_item_id": "MJWZXIDNJD6UK",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "414313",
+        "eagle_item_id": "MJX2YZVTK2EF0",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "198792",
+        "eagle_item_id": "MK3SB3OO93YYX",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "271673",
+        "eagle_item_id": "MK3SBAHT2GG6O",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "283986",
+        "eagle_item_id": "MK3SBCP7L7NBO",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "295999",
+        "eagle_item_id": "MK3SBDWYB1WI3",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "308553",
+        "eagle_item_id": "MK3SBFJ8OOXKO",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "361249",
+        "eagle_item_id": "MK3SBGIQFMAG0",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "374632",
+        "eagle_item_id": "MK3SBKE1XTKEE",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "398278",
+        "eagle_item_id": "MK3SBM95Z3RRD",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "399357",
+        "eagle_item_id": "MK3SBPC6P4RKO",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "412125",
+        "eagle_item_id": "MK3SBRP7CHF4Q",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "419631",
+        "eagle_item_id": "MK3SBT9MMVHF6",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "422117",
+        "eagle_item_id": "MK3SBWOIRGNZ0",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "425042",
+        "eagle_item_id": "MK3SBY2BLPZCN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "434649",
+        "eagle_item_id": "MK3SC0VMLZR8H",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "440656",
+        "eagle_item_id": "MK3SC29S2SAIM",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "441276",
+        "eagle_item_id": "MK3SC3LGA36G0",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "448096",
+        "eagle_item_id": "MK3SC5QAK5899",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "450767",
+        "eagle_item_id": "MK3SC8H1DHID0",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "454121",
+        "eagle_item_id": "MK3SCAFR06G8E",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "463825",
+        "eagle_item_id": "MK3SCBWGCKACW",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "467260",
+        "eagle_item_id": "MK3SCDZ2VFBVS",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "467638",
+        "eagle_item_id": "MK3SCFLB11NRY",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "469227",
+        "eagle_item_id": "MK3SCHH0Q7M8L",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "475417",
+        "eagle_item_id": "MK3SCIQOWL4IV",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "477106",
+        "eagle_item_id": "MK3SCK7XDYU3G",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "486633",
+        "eagle_item_id": "MK3SCLK240DR5",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "489559",
+        "eagle_item_id": "MK3SCMXP4LOLG",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "490911",
+        "eagle_item_id": "MK3SCOIH25JTS",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "491639",
+        "eagle_item_id": "MK3SCRGNS808P",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "493563",
+        "eagle_item_id": "MK3SCU8J0G99B",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "503937",
+        "eagle_item_id": "MK3SCVYAGVI3C",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "504329",
+        "eagle_item_id": "MK3SCWZY67TWN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "507026",
+        "eagle_item_id": "MK3SCYX0F4EDM",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "512048",
+        "eagle_item_id": "MK3SD00GBKVYL",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "522400",
+        "eagle_item_id": "MK3SD1MLEF58I",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "523641",
+        "eagle_item_id": "MK3SD46BKA631",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "529489",
+        "eagle_item_id": "MK3SDL91MKF1S",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "530989",
+        "eagle_item_id": "MK3SDOZRYOLOO",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "537244",
+        "eagle_item_id": "MK3SDQ15DGNPN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "538318",
+        "eagle_item_id": "MK3SDRQJ0BUH1",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "542209",
+        "eagle_item_id": "MK3SDUZONHKKJ",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "543360",
+        "eagle_item_id": "MK3SDWUGCQV6V",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "543362",
+        "eagle_item_id": "MK3SDY4HKR1T9",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "546243",
+        "eagle_item_id": "MK3SDZ3HI7FFP",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "547140",
+        "eagle_item_id": "MK3SE0MB9M9VT",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "549040",
+        "eagle_item_id": "MK3SE1UJ5TZEI",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "549481",
+        "eagle_item_id": "MK3SE2URHO5RI",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "560428",
+        "eagle_item_id": "MK3SE4APOCJ18",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "571244",
+        "eagle_item_id": "MK3SE6P8B3SWX",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "572410",
+        "eagle_item_id": "MK3SE7YT36OL0",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "578427",
+        "eagle_item_id": "MK3SE9SORWB6C",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "594761",
+        "eagle_item_id": "MK3SECH4DKCZ6",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "595953",
+        "eagle_item_id": "MK3SEDUY192TM",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "602103",
+        "eagle_item_id": "MK3SEEUV55OBO",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "603565",
+        "eagle_item_id": "MK3SEFNF78J9G",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "603754",
+        "eagle_item_id": "MK3SEH1MNPFX9",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "609151",
+        "eagle_item_id": "MK3SEIGQSXDAN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "61",
+        "eagle_item_id": "MK3SEJVFAD265",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "611786",
+        "eagle_item_id": "MK3SEM6ZPQWFX",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "613187",
+        "eagle_item_id": "MK3SEMWRJJZHX",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "613212",
+        "eagle_item_id": "MK3SENUD0WG39",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "613352",
+        "eagle_item_id": "MK3SEOGLZSOG6",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "617348",
+        "eagle_item_id": "MK3SEP0NKM8J8",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "620684",
+        "eagle_item_id": "MK3SER93VD6CD",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "620701",
+        "eagle_item_id": "MK3SERYKMF8Q6",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "620926",
+        "eagle_item_id": "MK3SESJMDR343",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "265906",
+        "eagle_item_id": "MKWCBLLSJ4N3N",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "266637",
+        "eagle_item_id": "MKWCBMP3I65SN",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "267527",
+        "eagle_item_id": "MKWCBNWYAQ9QE",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "270300",
+        "eagle_item_id": "MKWCBOSHYJ9Q8",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "276476",
+        "eagle_item_id": "MKWCBPNJBKWSE",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "281204",
+        "eagle_item_id": "MKWCBQNH5FFVD",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      },
+      {
+        "nhentai_id": "282305",
+        "eagle_item_id": "MKWCBRIYU2WAT",
+        "status": "success",
+        "message": "✅ 遷移成功（下載者: Stanley）"
+      }
+    ],
+    "failed": [],
+    "skipped": [],
+    "dry_run_ok": []
+  },
+  "summary": {
+    "success": 220,
+    "skipped": 0,
+    "failed": 0
+  }
+}

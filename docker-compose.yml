@@ -52,7 +52,7 @@ services:
       - ./temp:/app/temp
       
       # Eagle Library images 目錄 (唯讀，用於查詢)
-      - /volume1/docker/Eagle/nHentai.library/images:/app/eagle-library:ro
+      - /volume3/docker/Eagle/nHentai.library/images:/app/eagle-library:ro
       
       # imports-index.json 索引檔案
       - ./imports-index.json:/app/imports-index.json

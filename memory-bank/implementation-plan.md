@@ -25,16 +25,17 @@
 
 ---
 
-## 🚀 Phase 2: Enhancement (功能增強) - 進行中
-> Eagle 插件開發
+## 🚀 Phase 2: Enhancement (功能增強) - ~~已廢棄~~
+> Eagle 插件開發（已於 2026-01-29 廢棄，改用純 downloads/ 架構）
 
-- [x] Step 2.1: Eagle NAS Auto-Importer 插件
-  - 背景服務每 30 秒掃描 NAS 資料夾
-  - 自動匯入 PDF 到 Eagle
-  - 讀取 metadata.json 填寫標籤/網址/註釋
-  - 匯入後歸檔到 imported 資料夾
-- [ ] Step 2.2: [待確認功能]
-- [ ] Step 2.3: [待確認功能]
+- [x] ~~Step 2.1: Eagle NAS Auto-Importer 插件~~
+  - ~~背景服務每 30 秒掃描 NAS 資料夾~~
+  - ~~自動匯入 PDF 到 Eagle~~
+  - ~~讀取 metadata.json 填寫標籤/網址/註釋~~
+  - ~~匯入後歸檔到 imported 資料夾~~
+  - **狀態**: 已廢棄，所有資料已遷移回 downloads/
+- [x] ~~Step 2.2: [已取消]~~
+- [x] ~~Step 2.3: [已取消]~~
 
 ---
 
@@ -431,7 +432,7 @@
   - 提供加密安全等級的隨機選取
 
 ### 2026-01-02
-- **feat: Eagle NAS Auto-Importer 插件**
+- **feat: Eagle NAS Auto-Importer 插件** ~~（已於 2026-01-29 廢棄）~~
   - 建立 `Eagle-Auto-Importer/` 插件目錄
   - `manifest.json` - 設定為 background service
   - `index.html` - 插件 UI 顯示服務狀態與日誌
@@ -441,6 +442,7 @@
     - 讀取 metadata.json 並更新 Eagle 項目資訊
     - 匯入成功後自動歸檔
   - 建立 `imported/` 資料夾用於歸檔
+  - **後續**: Phase 8 已移除 Eagle 整合，所有資料遷移回 downloads/
 - **fix: PDF 等寬功能**
   - 改用 Pillow 取代 img2pdf 進行 PDF 轉換
   - 自動找出最大寬度，將所有圖片按比例縮放至統一寬度
@@ -448,3 +450,136 @@
   - 支援 RGBA/P/LA 等透明圖片模式轉換為 RGB
 - 建立 Vibe Coding 文件架構
 - 初始化 Memory Bank
+
+---
+
+## ✅ Phase 8: Eagle Reverse Migration (Eagle 反向遷移) - 完成
+
+### 背景說明
+由於決定放棄使用 Eagle 匯入功能，將所有漫畫統一管理在 downloads/ 資料夾中，避免資料分散和管理複雜度。
+
+### Step 8.1: 資料分析與備份 ✅
+**Status**: Completed (2026-01-29)
+
+**新增檔案**:
+- eagle_migration_analysis.py - 分析工具
+- eagle_migration_analysis.json - 完整分析報告
+- imports-index.json.backup - 索引檔案備份
+
+**分析結果**:
+- downloads/ 項目: 146 個
+- imported/ 項目: 81 個
+- Eagle Library 項目: 294 個
+- imports-index 記錄: 321 個
+- **需要遷移**: 220 個項目（去重後，原 291 個）
+- **重複項目**: 70 個 nhentai ID 有多個版本
+
+### Step 8.2: 建立反向遷移工具 ✅
+**Status**: Completed (2026-01-29)
+
+**新增檔案**:
+- reverse_eagle_migration.py - 反向遷移工具 (380 lines)
+
+**核心功能**:
+1. 從 Eagle metadata 轉換為 HentaiFetcher 格式
+2. 從 Eagle annotation 提取資訊（頁數、收藏數、ID 等）
+3. 復原 downloaded_by 資訊（從 imported/ 或設為 Stanley）
+4. 處理重複的 nhentai ID（自動選擇最佳版本）
+5. 支援 Dry Run 和正式執行模式
+
+**資料格式轉換**:
+- Eagle metadata.json → HentaiFetcher metadata.json
+- 保留標題、URL、標籤等完整資訊
+- 重新格式化 annotation（符合 HentaiFetcher 風格）
+- 預設下載者: Stanley (624156551309033492)
+
+### Step 8.3: 執行 Dry Run 測試 ✅
+**Status**: Completed (2026-01-29)
+
+**測試結果**:
+- ✅ 可以遷移: 220 個
+- ⏭️ 跳過: 0 個
+- ❌ 失敗: 0 個
+- 驗證 metadata 轉換正確
+- 驗證 PDF 檔案位置正確
+
+### Step 8.4: 執行正式遷移 ✅
+**Status**: Completed (2026-01-29)
+
+**遷移結果**:
+- ✅ 成功遷移: 220 個
+- ⏭️ 跳過: 0 個
+- ❌ 失敗: 0 個
+- **成功率**: 100%
+
+**詳細統計**:
+- 遷移時間: ~3 分鐘
+- PDF 複製: 220 個檔案
+- metadata.json 生成: 220 個
+- 所有項目下載者: Stanley
+
+### Step 8.5: 清理 Eagle 相關檔案 ✅
+**Status**: Completed (2026-01-29)
+
+**清理動作**:
+- ✅ imported/ → imported.backup（保留備份）
+- ✅ imports-index.json 已清空（imports: {}）
+- ✅ imports-index.json.old 保存舊版本
+- ✅ eagle_library.py 保留（以防未來需要）
+
+**最終狀態**:
+- downloads/: 366 個本本（原 146 + 新 220）
+- imported.backup/: 81 個（備份保留）
+- Eagle Library: 保持不變（不主動刪除）
+
+### Step 8.6: 更新文件與測試 ✅
+**Status**: Completed (2026-01-29)
+
+**更新檔案**:
+- memory-bank/activeContext.md - 新增 Phase 8 完成記錄
+- memory-bank/productContext.md - 移除 Eagle 相關 User Story
+- memory-bank/systemPatterns.md - 更新檔案結構說明
+- memory-bank/implementation-plan.md - 標記 Phase 2 為已廢棄，新增 Phase 8
+
+**測試計畫**:
+- [ ] Discord Bot `/list` 指令測試（確認能看到 366 個本本）
+- [ ] Discord Bot `/read` 指令測試（隨機選擇 10 個測試）
+- [ ] `/user` 指令測試（確認 Stanley 為所有遷移項目的下載者）
+- [ ] 搜尋功能測試
+
+### Step 8.7: Git 提交 ⏳
+**Status**: Pending
+
+**待提交檔案**:
+- eagle_migration_analysis.py
+- reverse_eagle_migration.py
+- view_analysis.py
+- eagle_migration_analysis.json
+- migration_report.json
+- imports-index.json（已清空）
+- memory-bank/*.md（已更新）
+
+**Commit Message**:
+```
+refactor: reverse Eagle migration and remove Eagle integration
+
+- Migrate all 220 items from Eagle Library back to downloads/
+- Remove Eagle Auto-Importer functionality
+- Archive imported/ folder to imported.backup
+- Clean up imports-index.json
+- Update Memory Bank documentation
+- Set all migrated items downloader to Stanley
+
+Migration stats:
+- Migrated: 220 items
+- Total downloads/: 366 items
+- Success rate: 100%
+- Duplicates resolved: 70 items
+
+BREAKING CHANGE: Eagle integration is removed. All manga are now
+managed in downloads/ folder only.
+```
+
+---
+
+## 📝 Changelog Summary

@@ -15,16 +15,16 @@
   - [x] 支援 nhentai、e-hentai、hitomi 等網站
   - [x] 自動下載並轉換為 PDF
   - [x] PDF 線性化 (Fast Web View)
-  - [x] 生成 Eagle 相容的 metadata.json
+  - [x] 生成標準化的 metadata.json
   - [x] 自動清理原始圖片節省空間
-  - [x] Eagle Auto-Importer 插件自動匯入
   - [x] Discord UI 互動元件 (View/Button/Select)
+  - [x] 多用戶權限與下載者追蹤 (v4.0.0)
 
 ## User Stories (使用者故事)
 
 ### 核心使用情境
 - 作為 **收藏家**，我想要 **貼上網址就能自動下載**，以便 **省去手動操作 NAS 的時間**。
-- 作為 **Eagle 使用者**，我想要 **檔案自動擁有標籤**，以便 **未來能快速搜尋**。
+- 作為 **收藏家**，我想要 **所有本本集中在 downloads/ 資料夾**，以便 **方便管理和備份**。
 
 ### 多用戶權限管理 (v4.0.0 New)
 - 作為 **管理員 (c0xffee 身分組)**，我想要 **執行所有指令包括系統級指令**，以便 **管理整個系統**。

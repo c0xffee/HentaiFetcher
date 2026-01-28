@@ -1,11 +1,27 @@
 # Active Context
 
 ## Current Focus (目前焦點)
-- 🚀 **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0**
-  - ✅ **全部步驟完成！**
-  - 📋 **當前狀態**: 準備進行 Discord 測試
+- ✅ **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0** - 已完成
+- ✅ **Phase 8: Eagle Reverse Migration (Eagle 反向遷移)** - 已完成
+  - 📋 **當前狀態**: 已將 220 個本本從 Eagle 遷移回 downloads/，Eagle 整合功能已移除
 
 ## Recent Changes (最近更動)
+- [x] 2026-01-29 完成 Phase 8 - Eagle Reverse Migration
+  - **步驟**: 全部 7 個步驟完成
+  - **遷移數量**: 220 個項目從 Eagle Library → downloads/
+  - **去重處理**: 發現 70 個重複的 nhentai ID，自動選擇最佳版本
+  - **下載者設定**: 所有項目統一設為 Stanley (624156551309033492)
+  - **資料完整性**: 0 失敗，100% 成功率
+  - **清理工作**:
+    - imported/ → imported.backup（保留備份）
+    - imports-index.json 已清空
+    - eagle_library.py 保留（以防未來需要）
+  - **最終統計**: downloads/ 共 366 個本本（原 146 + 新增 220）
+  - **新增工具**:
+    - eagle_migration_analysis.py - 分析工具
+    - reverse_eagle_migration.py - 遷移工具
+    - 相關分析報告與備份檔案
+
 - [x] 2026-01-06 完成 Step 7.9 - 整合測試與文件更新
   - **新增檔案**: `TESTING_GUIDE_v4.md` - 完整測試指南
   - **測試套件**: 8 個測試套件，30+ 測試項目

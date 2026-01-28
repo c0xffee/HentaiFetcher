@@ -73,19 +73,8 @@ class TagSelectMenu(ui.Select):
             # 執行搜尋
             from services.index_service import get_all_downloads_items
             from core.config import PDF_WEB_BASE_URL
-            from eagle_library import EagleLibrary
             
             results = []
-            
-            # 搜尋 Eagle
-            try:
-                eagle = EagleLibrary()
-                eagle_results = eagle.find_by_tag(selected_tag)
-                for r in eagle_results:
-                    r['source'] = 'eagle'
-                    results.append(r)
-            except Exception as e:
-                logger.debug(f"Eagle 搜尋錯誤: {e}")
             
             # 搜尋 Downloads
             for item in get_all_downloads_items():
@@ -208,20 +197,9 @@ class ArtistSearchButton(ui.Button):
         
         try:
             from services.index_service import get_all_downloads_items
-            from eagle_library import EagleLibrary
             
             results = []
             search_tag = f"artist:{self.artist}"
-            
-            # 搜尋 Eagle
-            try:
-                eagle = EagleLibrary()
-                eagle_results = eagle.find_by_tag(search_tag)
-                for r in eagle_results:
-                    r['source'] = 'eagle'
-                    results.append(r)
-            except Exception:
-                pass
             
             # 搜尋 Downloads
             for item in get_all_downloads_items():
@@ -266,20 +244,9 @@ class ParodySearchButton(ui.Button):
         
         try:
             from services.index_service import get_all_downloads_items
-            from eagle_library import EagleLibrary
             
             results = []
             search_tag = f"parody:{self.parody}"
-            
-            # 搜尋 Eagle
-            try:
-                eagle = EagleLibrary()
-                eagle_results = eagle.find_by_tag(search_tag)
-                for r in eagle_results:
-                    r['source'] = 'eagle'
-                    results.append(r)
-            except Exception:
-                pass
             
             # 搜尋 Downloads
             for item in get_all_downloads_items():
@@ -324,20 +291,9 @@ class CharacterSearchButton(ui.Button):
         
         try:
             from services.index_service import get_all_downloads_items
-            from eagle_library import EagleLibrary
             
             results = []
             search_tag = f"character:{self.character}"
-            
-            # 搜尋 Eagle
-            try:
-                eagle = EagleLibrary()
-                eagle_results = eagle.find_by_tag(search_tag)
-                for r in eagle_results:
-                    r['source'] = 'eagle'
-                    results.append(r)
-            except Exception:
-                pass
             
             # 搜尋 Downloads
             for item in get_all_downloads_items():
@@ -382,21 +338,10 @@ class RandomButton(ui.Button):
         
         try:
             from services.index_service import get_all_downloads_items
-            from eagle_library import EagleLibrary
             from .helpers import show_item_detail
             import secrets
             
             all_results = []
-            
-            # 從 Eagle 獲取
-            try:
-                eagle = EagleLibrary()
-                eagle_results = eagle.get_all_items()
-                for r in eagle_results:
-                    r['source'] = 'eagle'
-                all_results.extend(eagle_results)
-            except Exception as e:
-                logger.debug(f"Eagle 搜尋錯誤: {e}")
             
             # 從 Downloads 獲取
             download_results = get_all_downloads_items()
@@ -474,7 +419,6 @@ class DownloaderButton(ui.Button):
             
             # 調用 /user 指令的邏輯
             from pathlib import Path
-            from eagle_library import EagleLibrary
             from bot.views import UserListView
             import json
             import re
@@ -483,42 +427,7 @@ class DownloaderButton(ui.Button):
             # 收集該用戶下載的所有項目
             user_items = []
             
-            # 1. 從 Eagle Library 搜尋
-            try:
-                eagle = EagleLibrary()
-                eagle_items = eagle.get_all_items()
-                
-                for item in eagle_items:
-                    folder_path = item.get('folder_path', '')
-                    if folder_path:
-                        metadata_path = Path(folder_path) / 'metadata.json'
-                        if metadata_path.exists():
-                            try:
-                                with open(metadata_path, 'r', encoding='utf-8') as f:
-                                    metadata = json.load(f)
-                                    item_downloaded_by = metadata.get('downloaded_by', {})
-                                    if item_downloaded_by.get('user_id') == user_id:
-                                        item_data = {
-                                            'nhentai_id': item.get('nhentai_id', ''),
-                                            'title': metadata.get('name', item.get('title', '')),
-                                            'source': 'eagle',
-                                            'folder_path': folder_path,
-                                            'web_url': item.get('web_url', ''),
-                                            'tags': metadata.get('tags', []),
-                                            'annotation': metadata.get('annotation', ''),
-                                            'downloaded_by': item_downloaded_by,
-                                            'favorites': 0
-                                        }
-                                        
-                                        # 從 annotation 解析收藏數
-                                        annotation = item_data['annotation']
-                                        if annotation:
-                                            match = re.search(r'❤️ 收藏數: (\d+)', annotation)
-                                            if match:
-                                                item_data['favorites'] = int(match.group(1))
-                                        
-                                        user_items.append(item_data)
-                            except Exception as e:
+            # 從 downloads/ 搜尋
                                 logger.debug(f"讀取 Eagle metadata 失敗: {e}")
             except Exception as e:
                 logger.debug(f"Eagle Library 搜尋失敗: {e}")

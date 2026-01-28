@@ -41,43 +41,13 @@ def setup_user_commands(bot):
         
         try:
             from pathlib import Path
-            from eagle_library import EagleLibrary
             from bot.views import UserListView
             import json
             
             # 收集該用戶下載的所有項目
             user_items = []  # List[Dict] 包含完整資訊
             
-            # 1. 從 Eagle Library 搜尋
-            try:
-                eagle = EagleLibrary()
-                eagle_items = eagle.get_all_items()
-                
-                for item in eagle_items:
-                    # 讀取 metadata.json 檢查 downloaded_by
-                    folder_path = item.get('folder_path', '')
-                    if folder_path:
-                        metadata_path = Path(folder_path) / 'metadata.json'
-                        if metadata_path.exists():
-                            try:
-                                with open(metadata_path, 'r', encoding='utf-8') as f:
-                                    metadata = json.load(f)
-                                    downloaded_by = metadata.get('downloaded_by', {})
-                                    if downloaded_by.get('user_id') == target_user_id:
-                                        # 合併資訊
-                                        item_data = {
-                                            'nhentai_id': item.get('nhentai_id', ''),
-                                            'title': metadata.get('name', item.get('title', '')),
-                                            'source': 'eagle',
-                                            'folder_path': folder_path,
-                                            'web_url': item.get('web_url', ''),
-                                            'tags': metadata.get('tags', []),
-                                            'annotation': metadata.get('annotation', ''),
-                                            'downloaded_by': downloaded_by,
-                                            'favorites': 0  # 待從 annotation 解析
-                                        }
-                                        
-                                        # 從 annotation 解析收藏數
+            # 從 downloads/ 資料夾搜尋
                                         annotation = item_data['annotation']
                                         if annotation:
                                             import re

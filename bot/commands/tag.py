@@ -18,7 +18,6 @@ from typing import Optional, List
 from core import permission_manager, logger
 from services.tag_translator import get_translator, fetch_nhentai_tag_count
 from services.index_service import get_all_downloads_items
-from eagle_library import EagleLibrary
 
 
 class TagSelectMenu(ui.Select):

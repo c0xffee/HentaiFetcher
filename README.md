@@ -2,17 +2,16 @@
 
 > 在 Synology NAS 上透過 Discord Bot 自動化漫畫下載、PDF 轉換以及 Eagle Metadata 生成
 
-**版本**: v3.4.0 (模組化架構)  
-**分支**: `refactor/modularize-run-py`
+**版本**: v4.0.0 (User Permission & Tracking)  
+**分支**: `feat/user-permission-v4`
 
 ## 📋 功能特色
 
 - 🤖 **Discord Slash Commands** - 使用 `/dl`, `/search`, `/read` 等斜線指令
 - 📥 **gallery-dl 核心** - 支援多個漫畫網站 (nhentai, e-hentai, hitomi 等)
 - 📄 **等寬 PDF 轉換** - 使用 Pillow 製作等寬 PDF，pikepdf 線性化加速網頁瀏覽
-- 🦅 **Eagle 雙向整合** - 自動生成 metadata.json + Eagle Plugin 自動匯入
 - 🎮 **互動式 UI** - Select Menu、Button、分頁瀏覽等 Discord UI 元件
-- 🔍 **智慧搜尋** - 支援 Eagle Library + downloads 雙來源搜尋
+- 🔍 **智慧搜尋** - 支援標題、標籤、作者等多維度搜尋
 - 🧹 **自動清理** - 轉換完成後自動刪除原始圖片節省空間
 - 🐳 **Docker 容器化** - 一鍵部署，無需額外設定
 - 📦 **模組化架構** - v3.4.0 重構為 core/, utils/, services/, bot/commands/ 結構
@@ -98,17 +97,10 @@ Bot 應回覆 `🏓 Pong! 延遲: XXms`
 | 指令 | 說明 | 範例 |
 |------|------|------|
 | `/list` | 列出所有已下載的本子 (分頁) | `/list` |
-| `/random [count] [source]` | 隨機顯示 (1-5本) | `/random 3 eagle` |
-| `/search <query> [source]` | 搜尋本子 | `/search gyaru` |
+| `/random [count]` | 隨機顯示 (1-5本) | `/random 3` |
+| `/search <query>` | 搜尋本子 | `/search gyaru` |
 | `/read <nhentai_id>` | 取得 PDF 連結和詳細資訊 | `/read 421633` |
 | `/fixcover` | 為已下載的本子補充封面 | `/fixcover` |
-| `/cleanup` | 清除 imported 中已入庫項目 | `/cleanup` |
-
-#### Eagle 相關
-| 指令 | 說明 | 範例 |
-|------|------|------|
-| `/eagle` | 顯示 Eagle Library 統計 | `/eagle` |
-| `/reindex` | 重建 Eagle Library 索引 | `/reindex` |
 
 #### 系統資訊
 | 指令 | 說明 | 範例 |
@@ -135,18 +127,19 @@ downloads/
 └── [Gallery_ID]/
     ├── [Gallery_ID].pdf   # 線性化 PDF (Fast Web View)
     ├── cover.jpg          # 封面圖片
-    └── metadata.json      # Eagle 相容 metadata
+    └── metadata.json      # 元數據 (標題、標籤、網址等)
 ```
 
-### Eagle Metadata 格式
+### Metadata 格式
 
 ```json
 {
-    "id": "L1703849123456",
-    "name": "漫畫標題",
-    "url": "https://nhentai.net/g/123456/",
+    "nhentai_id": "123456",
+    "title": "漫畫標題",
+    "title_en": "English Title",
     "tags": ["tag1", "parody:xxx", "artist:yyy"],
-    "annotation": "Downloaded via HentaiFetcher Bot"
+    "web_url": "https://nhentai.net/g/123456/",
+    "download_date": "2026-01-29"
 }
 ```
 
@@ -243,7 +236,6 @@ HentaiFetcher/
 │       ├── read_view.py
 │       ├── random_view.py
 │       └── ...
-├── eagle_library.py    # Eagle Library 操作模組
 ├── Dockerfile          # Docker 映像定義
 ├── docker-compose.yml  # Docker Compose 配置
 ├── .env                # 環境變數 (需自行建立)
@@ -251,16 +243,15 @@ HentaiFetcher/
 │   ├── gallery-dl.conf # gallery-dl 設定
 │   └── bot.log         # Bot 日誌
 ├── downloads/          # 最終輸出 (PDF + metadata)
-├── imported/           # Eagle 已匯入項目歸檔
 ├── temp/               # 暫存目錄 (自動清理)
 ├── memory-bank/        # 專案文件 (Vibe Coding)
-└── nHentai-Auto-Importer/ # Eagle NAS 自動入庫插件
+└── data/               # 權限與設定資料
 ```
 
 ## 🔧 技術細節
 
-- **版本**: v3.4.0 (模組化重構版)
-- **架構**: 從 3834 行單文件重構為模組化架構
+- **版本**: v4.0.0 (User Permission & Tracking)
+- **架構**: 模組化架構 (core/, services/, bot/commands/, bot/views/)
 - **基礎映像**: `python:3.9-slim`
 - **主要依賴**:
   - `discord.py` >= 2.3.0 (Slash Commands)
@@ -272,6 +263,7 @@ HentaiFetcher/
 ### 架構演進
 - **v3.3.x**: 單一 run.py (3834 行, God Object)
 - **v3.4.0**: 模組化架構 (core/, utils/, services/, bot/commands/)
+- **v4.0.0**: User Permission System + Complete Eagle Removal
 
 ## ⚠️ 免責聲明
 

@@ -3,32 +3,34 @@
 ## Current Focus (目前焦點)
 - ✅ **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0** - 已完成
 - ✅ **Phase 8: Eagle Reverse Migration (Eagle 反向遷移)** - 已完成
-- 🔄 **Phase 9: Complete Eagle Removal (完全移除 Eagle 功能)** - 進行中
+- ✅ **Phase 9: Complete Eagle Removal (完全移除 Eagle 功能)** - 已完成
   - 📋 **目標**: 完全移除所有 Eagle 相關程式碼、指令、UI 元件
   - 🎯 **範圍**: /eagle, /cleanup, /reindex 指令 + Eagle 整合邏輯
   - 🗂️ **清理**: eagle_library.py, cleanup_view.py, imported.backup/
   - 📦 **最終架構**: 純 downloads/ 架構（366 個本本）
 
 ## Recent Changes (最近更動)
-- [x] 2026-01-29 完成 Phase 9.1-9.4 - Remove Eagle Integration (80%)
-  - **Step 9.1**: 移除 /eagle, /cleanup, /reindex 三個指令
-  - **Step 9.2**: 簡化 /list, /random, /search, /read 指令（移除 Eagle 整合）
-  - **Step 9.3**: 簡化 services/index_service.py（移除 Eagle 查詢）
-  - **Step 9.4**: 簡化 bot/views/（移除 CleanupConfirmView、來源標記）
+- [x] 2026-01-29 完成 Phase 9 - Complete Eagle Removal (100%)
+  - **Step 9.1-9.4**: 移除 Eagle 指令與整合邏輯 (80%)
+    - 移除 /eagle, /cleanup, /reindex 三個指令
+    - 簡化 /list, /random, /search, /read 指令（移除 source 參數）
+    - 簡化 services/index_service.py（移除 Eagle 查詢）
+    - 簡化 bot/views/（移除 CleanupConfirmView、來源標記）
+  - **Step 9.5**: 刪除檔案與更新配置 (90%)
+    - 刪除 eagle_library.py, bot/views/cleanup_view.py
+    - 更新 Dockerfile（移除 eagle_library.py COPY）
+    - 更新 docker-compose.yml（移除 Eagle volume、imported volume）
+    - 刪除 imported.backup/, imports-index.json.backup, imports-index.json.old
+  - **Step 9.6-9.7**: 更新文件 (95%)
+    - 更新 README.md（移除 Eagle 指令、來源參數、Eagle 整合說明）
+    - 更新 memory-bank/* 所有文件
+  - **Step 9.8**: Git commit (100%)
   - **修改檔案**: 
     - bot/commands/library.py (~250 行刪減)
     - services/index_service.py (~80 行刪減)
     - bot/views/__init__.py, list_view.py (~30 行刪減)
-  - **待續**: Step 9.5-9.8 (檔案刪除、清理、README 更新)
-
-- [ ] 2026-01-29 開始 Phase 9 - Complete Eagle Removal
-  - **需求訪談完成**: 確認移除範圍與策略
-  - **移除指令**: /eagle, /cleanup, /reindex (3 個)
-  - **簡化指令**: /list, /random, /search, /read, /fixcover (移除 source 參數)
-  - **刪除檔案**: eagle_library.py, cleanup_view.py
-  - **清理資料**: imported.backup/ (81 個檔案)
-  - **歸檔腳本**: Eagle 遷移工具移至 memory-bank/archived-scripts/
-  - **更新文件**: Memory Bank + README + Dockerfile + docker-compose.yml
+    - Dockerfile, docker-compose.yml, README.md (移除 Eagle 引用)
+  - **刪除檔案**: eagle_library.py, cleanup_view.py, imported.backup/, *.backup
   - **預期結果**: 純 downloads/ 架構，移除所有 Eagle 依賴
 
 - [x] 2026-01-29 完成 Phase 8 - Eagle Reverse Migration

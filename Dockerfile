@@ -47,7 +47,6 @@ RUN mkdir -p /app/config /app/downloads /app/temp /app/bot/views /app/data
 
 # 複製應用程式碼
 COPY run.py /app/run.py
-COPY eagle_library.py /app/eagle_library.py
 COPY bot/ /app/bot/
 COPY core/ /app/core/
 COPY services/ /app/services/

@@ -4,6 +4,9 @@
 - ✅ **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0** - 已完成
 - ✅ **Phase 8: Eagle Reverse Migration (Eagle 反向遷移)** - 已完成
   - 📋 **當前狀態**: 已將 220 個本本從 Eagle 遷移回 downloads/，Eagle 整合功能已移除
+  - 📦 **新儲存政策**: 所有本本統一存放於 downloads/ 資料夾（366 個）
+  - 🗂️ **資料分佈**: downloads/ (366) + imported.backup/ (81 備份)
+  - 🔒 **完整性**: 0 失敗，100% 成功率，所有 metadata 完整保留
 
 ## Recent Changes (最近更動)
 - [x] 2026-01-29 完成 Phase 8 - Eagle Reverse Migration

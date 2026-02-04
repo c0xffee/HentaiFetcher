@@ -131,7 +131,7 @@ def setup_admin_commands(bot):
             embed.color = discord.Color.green()
         elif view.value is False and not view.error_message:
             embed.title = "❌ 已取消"
-            embed.color = discord.Color.grey()
+            embed.color = discord.Color.greyple()
         else:
             embed.title = "❌ 刪除失敗"
             embed.color = discord.Color.red()

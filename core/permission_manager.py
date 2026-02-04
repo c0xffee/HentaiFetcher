@@ -56,7 +56,7 @@ class PermissionManager:
         
         # 系統級指令清單 (僅 admin 可執行)
         self.admin_only_commands: Set[str] = {
-            'sync', 'reindex', 'tagcmd', 'fixcover', 'cleanup', 'setrole'
+            'sync', 'reindex', 'tagcmd', 'fixcover', 'cleanup', 'setrole', 'del'
         }
         
         self._load_permissions()

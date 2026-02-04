@@ -96,19 +96,17 @@ def setup_info_commands(bot):
             value="`/queue` - 查看佇列\n"
                   "`/status` - Bot 狀態\n"
                   "`/list` - 列出全部本子\n"
-                  "`/random [數量] [來源]` - 隨機抽\n"
+                  "`/random [數量]` - 隨機抽\n"
                   "`/user [@用戶]` - 查看收藏 🆕\n"
-                  "`/fixcover` - 補充封面 🔒\n"
-                  "`/cleanup` - 清除已導入 🔒",
+                  "`/fixcover` - 補充封面 🔒",
             inline=True
         )
         
         embed.add_field(
-            name="🦅 Eagle + 下載區",
-            value="`/search <關鍵字> [來源]` - 搜尋\n"
+            name="📚 收藏庫",
+            value="`/search <關鍵字>` - 搜尋\n"
                   "`/read <ID>` - 取得 PDF 連結\n"
-                  "`/eagle` - Library 統計\n"
-                  "`/reindex` - 重建索引 🔒\n"
+                  "`/del <ID>` - 刪除本本 🔒 🆕\n"
                   "━━━━━━━━━━━━\n"
                   "🎮 **互動按鈕**: 搜尋/詳情頁支援點擊操作",
             inline=True
@@ -157,9 +155,10 @@ def setup_info_commands(bot):
                       "`/setrole remove` - 移除角色權限\n"
                       "`/setrole list` - 列出所有角色\n"
                       "`/setrole reload` - 重載權限設定\n"
+                      "`/del <ID>` - 刪除本本 (有確認)\n"
                       "━━━━━━━━━━━━\n"
                       "**權限等級**: Admin / Member\n"
-                      "**保護指令**: sync, reindex, tagcmd, fixcover, cleanup, setrole",
+                      "**保護指令**: sync, del, fixcover, setrole, tagcmd",
                 inline=False
             )
         

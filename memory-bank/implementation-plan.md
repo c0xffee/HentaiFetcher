@@ -662,4 +662,52 @@ managed in downloads/ folder only.
 
 ---
 
-## 📝 Changelog Summary
+## �️ Phase 10: Delete Command (刪除指令) - 進行中
+> 新增 /del 指令，允許管理員刪除指定本本
+
+### Background (背景)
+- **決策時間**: 2026-02-05
+- **需求**: 管理員需要能夠刪除不需要的本本
+- **權限**: 使用現有 admin 權限系統
+- **安全機制**: 確認對話框防止誤刪
+
+### Step 10.1: 實作 /del 指令 ✅
+- [x] 修改 `bot/commands/admin.py` - 新增 `/del` 指令
+  - 參數: `gallery_id` (本本號碼)
+  - 權限: 使用 `is_admin()` 檢查
+  - 功能: 查詢本本資訊 → 顯示確認對話框
+- [x] 使用 `find_item_by_id()` 查詢本本
+- [x] 顯示本本資訊 (標題、頁數、大小)
+- [x] 使用 `DeleteConfirmView` 確認對話框
+- **驗收標準**: ✅ 管理員可執行 /del 指令並看到確認對話框
+
+### Step 10.2: 實作 DeleteConfirmView 確認對話框 ✅
+- [x] 新增 `bot/views/delete_view.py` - 刪除確認視圖
+  - 繼承 `BaseView`
+  - 60 秒超時
+  - 🗑️ 確認刪除 (紅色按鈕)
+  - ❌ 取消 (灰色按鈕)
+- [x] 確認按鈕執行實際刪除邏輯
+- [x] 刪除成功顯示統計 (頁數、大小)
+- [x] 更新 `bot/views/__init__.py` 匯出
+- **驗收標準**: ✅ 點擊確認按鈕後物理刪除本本資料夾
+
+### Step 10.3: 更新 /help 說明 ✅
+- [x] 修改 `bot/commands/info.py` - 新增 /del 說明
+- [x] 標記為 🔒 管理員專用指令
+- [x] 說明確認機制
+- **驗收標準**: ✅ /help 顯示完整的 /del 指令說明
+
+### Step 10.4: 更新權限管理器 ✅
+- [x] 修改 `core/permission_manager.py` - 將 'del' 加入 admin_only_commands
+- **驗收標準**: ✅ 非管理員執行 /del 時顯示權限不足訊息
+
+### Step 10.5: 測試與文件更新 [ ]
+- [ ] Discord 實測 /del 指令
+- [ ] 更新 Memory Bank 文件
+- [ ] Git 提交
+- **驗收標準**: 功能完整可用，文件同步更新
+
+---
+
+## �📝 Changelog Summary

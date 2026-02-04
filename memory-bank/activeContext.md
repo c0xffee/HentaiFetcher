@@ -4,12 +4,33 @@
 - ✅ **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0** - 已完成
 - ✅ **Phase 8: Eagle Reverse Migration (Eagle 反向遷移)** - 已完成
 - ✅ **Phase 9: Complete Eagle Removal (完全移除 Eagle 功能)** - 已完成
-  - 📋 **目標**: 完全移除所有 Eagle 相關程式碼、指令、UI 元件
-  - 🎯 **範圍**: /eagle, /cleanup, /reindex 指令 + Eagle 整合邏輯
-  - 🗂️ **清理**: eagle_library.py, cleanup_view.py, imported.backup/
-  - 📦 **最終架構**: 純 downloads/ 架構（366 個本本）
+- 🔄 **Phase 10: Delete Command (刪除指令) v4.1.0** - 進行中
+  - 📋 **目標**: 新增 /del 指令允許管理員刪除本本
+  - 🎯 **範圍**: /del 指令 + DeleteConfirmView 確認對話框
+  - 🔐 **權限**: 使用現有 admin 權限系統
+  - ⚠️ **安全**: 確認對話框防止誤刪
 
 ## Recent Changes (最近更動)
+- [x] 2026-02-05 Phase 10 - Delete Command 開發 (80%)
+  - **Step 10.1**: 實作 /del 指令 ✅
+    - 新增 `bot/commands/admin.py` - /del 指令
+    - 參數: gallery_id (本本號碼)
+    - 權限: is_admin() 檢查
+    - 顯示確認對話框 (標題、頁數、大小)
+  - **Step 10.2**: 實作 DeleteConfirmView ✅
+    - 新增 `bot/views/delete_view.py` - 刪除確認視圖
+    - 60 秒超時，紅色確認按鈕
+    - shutil.rmtree() 物理刪除資料夾
+  - **Step 10.3**: 更新 /help 說明 ✅
+    - 新增 /del 指令到收藏庫區塊
+    - 管理員專用區塊新增說明
+  - **Step 10.4**: 更新權限管理器 ✅
+    - 將 'del' 加入 admin_only_commands
+  - **Step 10.5**: 測試與提交 ⏳
+  - **新增檔案**: bot/views/delete_view.py
+  - **修改檔案**: bot/commands/admin.py, bot/commands/info.py, 
+                  core/permission_manager.py, bot/views/__init__.py
+
 - [x] 2026-01-29 完成 Phase 9 - Complete Eagle Removal (100%)
   - **Step 9.1-9.4**: 移除 Eagle 指令與整合邏輯 (80%)
     - 移除 /eagle, /cleanup, /reindex 三個指令

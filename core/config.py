@@ -13,7 +13,7 @@ import platform
 from pathlib import Path
 
 # ==================== 版本號 ====================
-VERSION = "4.1.1"  # v4.1.1: PDF 分批處理優化，解決大量圖片記憶體爆掉問題
+VERSION = "4.1.2"  # v4.1.2: PDF 分批處理優化，批次大小調整為 200 張
 
 # ==================== 環境偵測 ====================
 IS_DOCKER = platform.system() == 'Linux' and os.path.exists('/app')

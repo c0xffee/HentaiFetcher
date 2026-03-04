@@ -19,6 +19,11 @@
    - 新增 pip 依賴 → 更新 `Dockerfile` 的 `RUN pip install`
    - 修改模組結構 → 確認容器內路徑 `/app/...` 正確
    - 大型 refactor/merge → **強制執行 Docker 檢查清單**
+8. **Version-Bump**: 🏷️ **必要** - 每次修改程式碼後，**必須遞增版本號** (`core/config.py`)：
+   - **Patch** (x.x.+1): Bug 修復、小調整、參數調整
+   - **Minor** (x.+1.0): 新功能、新模組
+   - **Major** (+1.0.0): 重大架構變更、不相容更新
+   - 📋 **目的**: 使用者可透過 `/version` 確認是否載入最新版本
 
 ## Architecture (系統架構)
 

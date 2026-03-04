@@ -19,6 +19,11 @@ from .url_parser import (
     parse_input_to_urls,
 )
 
+from .pdf_generator import (
+    convert_images_to_pdf_batched,
+    calculate_target_width,
+)
+
 __all__ = [
     'sanitize_filename',
     'generate_eagle_id',
@@ -29,4 +34,6 @@ __all__ = [
     'find_images',
     'get_first_image_as_cover',
     'parse_input_to_urls',
+    'convert_images_to_pdf_batched',
+    'calculate_target_width',
 ]

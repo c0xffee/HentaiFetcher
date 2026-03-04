@@ -116,8 +116,6 @@ temp/                   # 下載暫存 (自動清理)
 ```
 HentaiFetcher/
 ├── run.py              # 啟動器 (Entry Point, ~80 lines)
-├── migrate_existing_downloads.py  # v4.0.0 初始化腳本 (一次性)
-├── imports-index.json  # 已清空 (Phase 8，保留空檔)
 ├── Dockerfile          # Docker 映像定義
 ├── docker-compose.yml  # Docker Compose 設定
 ├── .env                # 環境變數 (DISCORD_TOKEN)
@@ -136,7 +134,8 @@ HentaiFetcher/
 │   ├── __init__.py
 │   ├── helpers.py      # 純工具函式 (sanitize, progress bar)
 │   ├── url_parser.py   # URL 解析
-│   └── user_display.py # 用戶資訊格式化 (v4.0.0+)
+│   ├── user_display.py # 用戶資訊格式化 (v4.0.0+)
+│   └── pdf_generator.py # PDF 分批處理模組 (v4.1.1+) - 低記憶體
 │
 ├── services/           # 服務層 (v3.4.0+)
 │   ├── __init__.py
@@ -157,7 +156,7 @@ HentaiFetcher/
 │   │   ├── download.py       # /dl, /queue
 │   │   ├── info.py           # /help, /ping, /version, /status
 │   │   ├── library.py        # /list, /random, /search, /read, /fixcover
-│   │   ├── admin.py          # /sync
+│   │   ├── admin.py          # /sync, /del (v4.1.0+)
 │   │   ├── permission.py     # /setrole (v4.0.0+)
 │   │   ├── user.py           # /user (v4.0.0+)
 │   │   └── tag.py            # /tag (v3.5.0+)
@@ -169,20 +168,30 @@ HentaiFetcher/
 │       ├── random_view.py
 │       ├── download_view.py
 │       ├── list_view.py
+│       ├── delete_view.py    # DeleteConfirmView (v4.1.0+)
 │       ├── user_view.py      # UserListView (v4.0.0+)
 │       └── helpers.py
 │
 ├── config/
 │   ├── gallery-dl.conf # gallery-dl 設定
 │   └── bot.log         # 日誌檔案
-├── downloads/          # 最終輸出 (PDF + metadata) - 366 個本本
+├── downloads/          # 最終輸出 (PDF + metadata)
+├── imported/           # 舊版遷移資料 (待清理)
 ├── temp/               # 暫存下載檔案
+│
+├── # --- 開發/遷移工具 (根目錄，非核心功能) ---
+├── migrate_existing_downloads.py  # v4.0.0 初始化腳本
+├── eagle_migration_analysis.py    # Phase 8 分析工具
+├── reverse_eagle_migration.py     # Phase 8 遷移工具
+├── view_analysis.py               # 分析輔助工具
+├── debug_*.py                     # 除錯腳本
+│
 └── memory-bank/        # Vibe Coding 文件
-    └── archived-scripts/  # 歸檔的工具腳本 (Phase 8/9)
-        ├── eagle_migration_analysis.py
-        ├── reverse_eagle_migration.py
-        ├── eagle_migration_analysis.json
-        └── migration_*.json
+    ├── activeContext.md
+    ├── implementation-plan.md
+    ├── productContext.md
+    ├── systemPatterns.md
+    └── techContext.md
 ```
 
 ## Git Workflow Standards

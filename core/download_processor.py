@@ -262,11 +262,13 @@ class DownloadProcessor:
     
     def convert_to_pdf(self, images: List[Path], output_pdf: Path) -> bool:
         """
-        使用 Pillow 將圖片轉換為等寬 PDF（支援進度回報 + 線性化）
+        使用分批處理將圖片轉換為等寬 PDF（低記憶體版本 + 線性化）
         
-        所有圖片會被調整為統一寬度（使用最大寬度），高度按比例縮放，
-        確保 PDF 每一頁都是 100% 寬度對齊。
-        最後使用 pikepdf 線性化，加速網頁存取 (Fast Web View)。
+        v4.1.1 重構：解決大量圖片 (500+頁) 導致記憶體爆掉的問題
+        - 使用分批處理，每批 30 張圖片
+        - 處理完一批後立即釋放記憶體
+        - 生成多個小 PDF 後合併
+        - 最後線性化加速網頁存取
         
         Args:
             images: 圖片檔案列表
@@ -280,9 +282,7 @@ class DownloadProcessor:
             return False
         
         try:
-            from PIL import Image
-            from io import BytesIO
-            import pikepdf
+            from utils.pdf_generator import convert_images_to_pdf_batched
             
             self.pdf_converting = True
             self.pdf_progress = 0
@@ -290,128 +290,29 @@ class DownloadProcessor:
             # 確保輸出目錄存在
             output_pdf.parent.mkdir(parents=True, exist_ok=True)
             
-            logger.info(f"轉換 {len(images)} 張圖片為等寬 PDF (含線性化)")
-            
             total = len(images)
+            logger.info(f"轉換 {total} 張圖片為等寬 PDF (分批處理 + 線性化)")
             
-            # 階段 1: 讀取所有圖片並找出最大寬度 (0-20%)
-            logger.info("階段 1/4: 分析圖片尺寸...")
-            pil_images = []
-            max_width = 0
+            # 進度回報 callback
+            def progress_callback(progress: int):
+                self.pdf_progress = progress
             
-            for i, img_path in enumerate(images):
-                img = Image.open(img_path)
-                # 轉換為 RGB（PDF 不支援 RGBA 透明通道）
-                if img.mode in ('RGBA', 'P', 'LA'):
-                    # 建立白色背景
-                    background = Image.new('RGB', img.size, (255, 255, 255))
-                    if img.mode == 'P':
-                        img = img.convert('RGBA')
-                    if img.mode in ('RGBA', 'LA'):
-                        background.paste(img, mask=img.split()[-1])  # 使用 alpha 通道作為遮罩
-                        img = background
-                    else:
-                        img = img.convert('RGB')
-                elif img.mode != 'RGB':
-                    img = img.convert('RGB')
-                
-                pil_images.append(img)
-                if img.width > max_width:
-                    max_width = img.width
-                
-                self.pdf_progress = int((i + 1) / total * 20)
-                if (i + 1) % 10 == 0:
-                    time.sleep(0.05)
+            # 使用分批處理模組
+            success = convert_images_to_pdf_batched(
+                images=images,
+                output_pdf=output_pdf,
+                progress_callback=progress_callback,
+                target_width=None,  # 自動計算
+                batch_size=30  # 每批 30 張，平衡記憶體與效率
+            )
             
-            logger.info(f"統一寬度: {max_width}px")
-            
-            # 階段 2: 調整所有圖片為等寬 (20-60%)
-            logger.info("階段 2/4: 調整圖片為等寬...")
-            resized_images = []
-            
-            for i, img in enumerate(pil_images):
-                if img.width != max_width:
-                    # 按比例縮放到目標寬度
-                    ratio = max_width / img.width
-                    new_height = int(img.height * ratio)
-                    # 使用高品質縮放
-                    resized_img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
-                    resized_images.append(resized_img)
-                else:
-                    resized_images.append(img)
-                
-                self.pdf_progress = 20 + int((i + 1) / total * 40)
-                if (i + 1) % 10 == 0:
-                    time.sleep(0.05)
-            
-            # 階段 3: 生成 PDF 到記憶體 (60-80%)
-            logger.info("階段 3/4: 生成 PDF 到記憶體...")
-            self.pdf_progress = 65
-            
-            # 第一張圖片作為基底，其餘 append
-            first_image = resized_images[0]
-            rest_images = resized_images[1:] if len(resized_images) > 1 else []
-            
-            # 先存到 BytesIO
-            pdf_buffer = BytesIO()
-            try:
-                first_image.save(
-                    pdf_buffer,
-                    "PDF",
-                    save_all=True,
-                    append_images=rest_images,
-                    resolution=100.0
-                )
-                pdf_buffer.seek(0)
-                logger.info(f"PDF 記憶體大小: {len(pdf_buffer.getvalue()) / (1024*1024):.2f} MB")
-            except Exception as save_error:
-                logger.error(f"PDF save 失敗: {save_error}")
-                import traceback
-                logger.error(traceback.format_exc())
-                self.pdf_converting = False
-                return False
-            
-            self.pdf_progress = 80
-            
-            # 階段 4: 使用 pikepdf 線性化 (80-100%)
-            logger.info("階段 4/4: PDF 線性化 (Fast Web View)...")
-            try:
-                with pikepdf.open(pdf_buffer) as pdf:
-                    pdf.save(output_pdf, linearize=True)
-                logger.info("PDF 線性化完成")
-            except Exception as linearize_error:
-                logger.warning(f"線性化失敗，改用非線性化存檔: {linearize_error}")
-                # 失敗時直接存檔（不線性化）
-                pdf_buffer.seek(0)
-                with open(output_pdf, 'wb') as f:
-                    f.write(pdf_buffer.getvalue())
-            
-            # 清理記憶體 - 使用 set 追蹤已關閉的圖片 id，避免比較操作
-            closed_ids = set()
-            for img in pil_images:
-                if id(img) not in closed_ids:
-                    try:
-                        img.close()
-                    except Exception:
-                        pass
-                    closed_ids.add(id(img))
-            for img in resized_images:
-                if id(img) not in closed_ids:
-                    try:
-                        img.close()
-                    except Exception:
-                        pass
-                    closed_ids.add(id(img))
-            
-            self.pdf_progress = 100
             self.pdf_converting = False
             
-            # 確認 PDF 已生成
-            if output_pdf.exists() and output_pdf.stat().st_size > 0:
+            if success:
                 logger.info(f"PDF 生成成功: {output_pdf}")
                 return True
             else:
-                logger.error("PDF 檔案未生成或為空")
+                logger.error("PDF 轉換失敗")
                 return False
                 
         except Exception as e:

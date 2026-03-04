@@ -9,8 +9,8 @@
 - [x] Step 0.1: 建立 Vibe Coding 文件架構
 - [x] Step 0.2: 建立 Memory Bank 資料夾與模板
 - [x] Step 0.3: 加強自動更新規則 (Auto-Update Protocol)
-- [ ] Step 0.4: 進行顧問式訪談，收斂需求
-- [ ] Step 0.5: 完善所有 Memory Bank 文件
+- [x] Step 0.4: 進行顧問式訪談，收斂需求 (已透過實際開發收斂)
+- [x] Step 0.5: 完善所有 Memory Bank 文件 (持續進行)
 
 ---
 
@@ -547,8 +547,8 @@
 - [ ] `/user` 指令測試（確認 Stanley 為所有遷移項目的下載者）
 - [ ] 搜尋功能測試
 
-### Step 8.7: Git 提交 ⏳
-**Status**: Pending
+### Step 8.7: Git 提交 ✅
+**Status**: Completed (2026-01-29)
 
 **待提交檔案**:
 - eagle_migration_analysis.py
@@ -710,4 +710,54 @@ managed in downloads/ folder only.
 
 ---
 
-## �📝 Changelog Summary
+## ⚡ Phase 11: PDF Batch Processing Optimization (PDF 分批處理優化) v4.1.1 - 已完成
+> 解決大量圖片 (500+ 頁) 轉換 PDF 時記憶體爆掉導致 NAS 崩潰的問題
+
+### Background (背景)
+- **發現時間**: 2026-02-27
+- **問題描述**: 605 頁本本下載時，PDF 轉換導致記憶體爆掉，NAS 整台關機
+- **根本原因**:
+  1. 一次載入所有圖片到記憶體 (pil_images + resized_images 兩份副本)
+  2. CPU 密集操作阻塞 Discord event loop (~180 秒)
+  3. 同步 `time.sleep()` 阻塞 event loop
+- **症狀**:
+  - Discord websocket 落後 183.9 秒
+  - Heartbeat blocked 10+ 秒
+  - DNS resolution 失敗 (系統資源耗盡)
+  
+### Step 11.1: 建立 PDF 分批處理模組 ✅
+- [x] 新增 `utils/pdf_generator.py` (~300 lines)
+  - 分批處理：每批 30 張圖片
+  - 處理完一批後立即釋放記憶體
+  - 生成多個小 PDF 後合併
+  - 最後線性化 (Fast Web View)
+- [x] 實作 `convert_images_to_pdf_batched()` 函數
+- [x] 實作 `calculate_target_width()` 快速計算
+- [x] 強制 GC 回收記憶體
+- **驗收標準**: ✅ 獨立模組可單獨測試
+
+### Step 11.2: 重寫 convert_to_pdf 方法 ✅
+- [x] 修改 `core/download_processor.py`
+  - 舊版：一次載入所有圖片 (~150 lines)
+  - 新版：調用分批處理模組 (~50 lines)
+- [x] 保持進度回報機制 (self.pdf_progress)
+- [x] 保持原有功能：等寬、線性化、RGBA 轉 RGB
+- **驗收標準**: ✅ 原有介面不變，內部實作優化
+
+### Step 11.3: 更新版本與文件 ✅
+- [x] 修改 `core/config.py` - VERSION = "4.1.1"
+- [x] 修改 `utils/__init__.py` - 匯出新模組
+- [x] 更新 Memory Bank 文件
+- **驗收標準**: ✅ 文件同步更新
+
+### 預期效果
+| 指標 | 修復前 | 修復後 |
+|------|--------|--------|
+| 記憶體使用 (605 頁) | ~3-4 GB | ~200-400 MB |
+| Event Loop 阻塞 | 180+ 秒 | 接近 0 秒 |
+| Discord 斷線 | 是 | 否 |
+| NAS 崩潰 | 是 | 否 |
+
+---
+
+## 📝 Changelog Summary

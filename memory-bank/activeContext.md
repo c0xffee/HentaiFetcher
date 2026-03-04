@@ -10,7 +10,38 @@
   - 🔐 **權限**: 使用現有 admin 權限系統
   - ⚠️ **安全**: 確認對話框防止誤刪
 
+## ⚠️ 待清理項目 (2026-02-05 Memory Bank 總體檢發現)
+- [ ] **imported/ 資料夾**: 仍有 31 個項目未遷移/清理（原始記錄與實際不符）
+- [ ] **nHentai-Auto-Importer/** 資料夾: 仍存在於專案中，考慮是否刪除或加入 .gitignore
+- [ ] **filelist.txt**: 嚴重過時，應更新或刪除
+
 ## Recent Changes (最近更動)
+- [x] 2026-03-04 **Phase 11: PDF 分批處理優化 v4.1.1**
+  - **問題背景**: 605 頁本本導致記憶體爆掉，NAS 崩潰，Discord Bot 斷線
+  - **根本原因**: 
+    - 一次載入所有圖片到記憶體 (pil_images + resized_images)
+    - CPU 密集操作阻塞 Discord event loop
+  - **解決方案**:
+    - 新增 `utils/pdf_generator.py` - 分批處理模組
+    - 每批 30 張圖片，處理完立即釋放記憶體
+    - 生成多個小 PDF 後合併 + 線性化
+  - **修改檔案**:
+    - 新增: `utils/pdf_generator.py` (~300 lines)
+    - 修改: `core/download_processor.py` - 重寫 convert_to_pdf()
+    - 修改: `utils/__init__.py` - 匯出新模組
+    - 修改: `core/config.py` - 版本號更新為 4.1.1
+  - **預期效果**:
+    - 記憶體使用: ~3-4 GB → ~200-400 MB
+    - Discord 斷線: 否
+    - NAS 崩潰: 否
+
+- [x] 2026-02-05 Memory Bank 總體檢
+  - 更新 systemPatterns.md 檔案結構（移除不存在的 archived-scripts）
+  - 更新 techContext.md 專案結構（v4.1.0）
+  - 更新 productContext.md 新增 /del 功能
+  - 更新 implementation-plan.md 標記完成項目
+  - 發現 imported/ 資料夾仍有 31 個項目（文件記錄與實際不符）
+  
 - [x] 2026-02-05 Phase 10 - Delete Command 開發 (80%)
   - **Step 10.1**: 實作 /del 指令 ✅
     - 新增 `bot/commands/admin.py` - /del 指令

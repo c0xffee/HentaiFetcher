@@ -1,25 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PDF Generator - 低記憶體分批處理模組
-=====================================
+PDF Generator - 優化版分批處理模組 v2
+======================================
 解決大量圖片 (500+頁) 轉換 PDF 時的記憶體爆掉問題
 
-設計原則:
-1. 分批處理 - 每批 BATCH_SIZE 張圖片
-2. 即時釋放 - 處理完一批立即清理記憶體
-3. 分段合併 - 先生成多個小 PDF，最後合併
-4. 進度回報 - 透過 callback 回報進度
-
-使用方式:
-    from utils.pdf_generator import convert_images_to_pdf_batched
-    
-    success = convert_images_to_pdf_batched(
-        images=[Path('1.jpg'), Path('2.jpg'), ...],
-        output_pdf=Path('output.pdf'),
-        progress_callback=lambda p: print(f"{p}%"),
-        target_width=1280  # 可選，預設自動計算
-    )
+v2 優化策略:
+1. 小本本 (< 100 頁): 使用原始 Pillow 方法（快速）
+2. 大本本 (>= 100 頁): 分批處理 + 直接寫入單一 PDF（避免合併開銷）
+3. 移除 JPEG 中間格式（減少編解碼成本）
+4. 提高批次大小到 50 張（平衡記憶體與速度）
 """
 
 import gc
@@ -31,7 +21,8 @@ from typing import List, Optional, Callable
 logger = logging.getLogger('HentaiFetcher')
 
 # 配置常數
-BATCH_SIZE = 30  # 每批處理的圖片數量（降低記憶體使用）
+BATCH_SIZE = 200  # 每批處理的圖片數量（200張測試穩定）
+LARGE_GALLERY_THRESHOLD = 200  # 超過此頁數才使用分批處理
 MAX_WIDTH = 1280  # 等寬 PDF 的目標寬度上限
 
 

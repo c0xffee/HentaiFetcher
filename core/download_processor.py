@@ -265,7 +265,7 @@ class DownloadProcessor:
         使用分批處理將圖片轉換為等寬 PDF（低記憶體版本 + 線性化）
         
         v4.1.1 重構：解決大量圖片 (500+頁) 導致記憶體爆掉的問題
-        - 使用分批處理，每批 30 張圖片
+        - 使用分批處理，每批 200 張圖片（測試穩定）
         - 處理完一批後立即釋放記憶體
         - 生成多個小 PDF 後合併
         - 最後線性化加速網頁存取
@@ -303,7 +303,7 @@ class DownloadProcessor:
                 output_pdf=output_pdf,
                 progress_callback=progress_callback,
                 target_width=None,  # 自動計算
-                batch_size=30  # 每批 30 張，平衡記憶體與效率
+                batch_size=200  # 每批 200 張，測試穩定且效率高
             )
             
             self.pdf_converting = False

@@ -703,6 +703,16 @@ class DownloadProcessor:
             if not self.convert_to_pdf(images, pdf_path):
                 return False, "❌ PDF 轉換失敗"
             
+            # 步驟 3.1: 設定 PDF 標題 metadata
+            try:
+                import pikepdf
+                with pikepdf.open(pdf_path, allow_overwriting_input=True) as pdf:
+                    pdf.docinfo['/Title'] = title
+                    pdf.save(pdf_path)
+                logger.info(f"PDF 標題已設定: {title}")
+            except Exception as e:
+                logger.warning(f"設定 PDF 標題失敗: {e}")
+            
             # 步驟 3.5: 複製第一張圖片作為封面
             if images:
                 try:

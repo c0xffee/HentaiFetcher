@@ -32,6 +32,7 @@
     - `SECONDS_PER_PAGE` 3.6s → 0.5s
     - 移除 PDF 進度條（改為靜態「製作 PDF 中...」訊息）
   - **完成訊息加入 PDF 檔案大小** (`💾 15.5MB`)
+  - **PDF metadata title 設定為本本標題**（取代預設 batch_0000 檔名）
   - **部署**: Dockerfile 加入 curl_cffi，新增 .dockerignore，已部署至 NAS
   - **修改檔案**:
     - 重寫: `services/nhentai_api.py`

@@ -9,29 +9,51 @@
 ### Core Dependencies
 | 套件 | 版本 | 用途 |
 |------|------|------|
-| discord.py | 2.x | Discord Bot 框架 (Slash Commands) |
-| gallery-dl | latest | 漫畫網站下載器 |
-| pikepdf | latest | PDF 線性化 (Fast Web View) |
-| Pillow | latest | 圖片處理 + PDF 生成 |
-| img2pdf | latest | 圖片轉 PDF (Dockerfile 安裝) |
-| requests | latest | HTTP 請求 |
+| discord.py | >=2.3.0 | Discord Bot 框架 (Slash Commands) |
+| gallery-dl | >=1.26.0 | 漫畫網站下載器 (非 nhentai 站) |
+| curl_cffi | >=0.7.0 | nhentai 網頁抓取 (Chrome TLS 指紋模擬) |
+| pikepdf | >=8.0.0 | PDF 線性化 (Fast Web View) |
+| Pillow | >=10.0.0 | 圖片處理 + PDF 生成 |
+| img2pdf | >=0.5.0 | 圖片轉 PDF (Dockerfile 安裝) |
+| requests | latest | HTTP 請求 (fallback) |
 | python-dotenv | latest | 環境變數載入 (開發用) |
+| aria2 | system | 多線程下載 (Docker 環境, apt 安裝) |
 
 ### Infrastructure
 - **Container**: Docker + Docker Compose
 - **Host**: Synology NAS (DSM 7.x)
-- **Storage**: NAS Volume (/volume1/docker/HentaiFetcher/)
+- **Storage**: NAS Volume (/volume3/docker/HentaiFetcher/)
 
 ## Environment Variables
 | 變數名稱 | 用途 | 必填 |
 |----------|------|------|
 | DISCORD_TOKEN | Discord Bot Token | ✅ |
 
-## Supported Sites (gallery-dl)
-- nhentai.net
-- e-hentai.org
-- hitomi.la
+## Supported Sites
+- nhentai.net (curl_cffi 直接下載，gallery-dl API 已失效)
+- jable.tv (影片資訊抓取 + gallery-dl 下載)
+- e-hentai.org (gallery-dl)
+- hitomi.la (gallery-dl)
 - [其他 gallery-dl 支援的網站]
+
+## nhentai 下載策略 (v4.1.2+)
+> nhentai API (`/api/gallery/`) 已完全失效，改用網頁抓取
+
+### 資料取得
+- **curl_cffi** (Chrome131 TLS 指紋) 存取 gallery 網頁
+- 從 HTML `<script>` 標籤提取嵌入的 SSR JSON 資料
+- 包含完整 gallery 資訊：id, media_id, title, pages, tags, favorites
+
+### CDN 常數 (統一定義於 nhentai_api.py)
+```python
+NHENTAI_IMAGE_CDNS = ['i.nhentai.net', 'i2.nhentai.net', 'i3.nhentai.net', 'i4.nhentai.net']
+NHENTAI_THUMB_CDNS = ['t.nhentai.net', 't2.nhentai.net', 't3.nhentai.net', 't4.nhentai.net']
+```
+
+### 下載流程
+1. nhentai URL → 跳過 gallery-dl → `download_nhentai_direct()`
+2. Docker: aria2c 多線程下載 (8 連線)，CDN fallback
+3. Windows: curl_cffi 逐頁下載，每頁嘗試所有 CDN
 
 ## External Integrations
 - **Discord API**: Bot 指令與訊息互動
@@ -110,7 +132,7 @@ open_pdf:{nhentai_id}     # 開啟 PDF (Link Button)
 ```
 
 ## Project Structure (專案結構)
-> v3.4.0 模組化架構
+> v4.1.0 模組化架構 (2026-02-05 Updated)
 
 ```
 HentaiFetcher/
@@ -119,21 +141,32 @@ HentaiFetcher/
 │   ├── config.py       # 配置、路徑、常數、Logger
 │   ├── batch_manager.py # 佇列管理、批次追蹤
 │   ├── download_processor.py # 下載處理邏輯
-│   └── download_worker.py    # 背景下載 Worker
+│   ├── download_worker.py    # 背景下載 Worker
+│   └── permission_manager.py # 權限管理 (v4.0.0+)
 ├── utils/              # 工具函式
 │   ├── helpers.py      # 純工具函式
-│   └── url_parser.py   # URL 解析
+│   ├── url_parser.py   # URL 解析
+│   ├── user_display.py # 用戶資訊格式化 (v4.0.0+)
+│   └── pdf_generator.py # PDF 分批處理 (v4.1.1+)
 ├── services/           # 服務層
-│   ├── nhentai_api.py  # nhentai API
+│   ├── nhentai_api.py  # nhentai 網頁抓取 (curl_cffi)
+│   ├── jable_scraper.py    # Jable.tv 資訊抓取
 │   ├── metadata_service.py # Metadata 服務
-│   └── index_service.py    # 索引與搜尋
+│   ├── index_service.py    # 索引與搜尋
+│   └── tag_translator.py   # Tag 翻譯 (v3.5.0+)
+├── data/               # 資料檔案
+│   ├── permissions.json    # 權限設定
+│   └── tag_dictionary.json # Tag 翻譯字典
 ├── bot/                # Discord Bot
 │   ├── bot.py          # HentaiFetcherBot 類別
 │   ├── commands/       # 斜線指令模組
 │   │   ├── download.py # /dl, /queue
 │   │   ├── info.py     # /ping, /version, /status, /help
 │   │   ├── library.py  # /list, /random, /search, /read, /fixcover
-│   │   └── admin.py    # /sync
+│   │   ├── admin.py    # /sync, /del (v4.1.0+)
+│   │   ├── permission.py # /setrole (v4.0.0+)
+│   │   ├── user.py     # /user (v4.0.0+)
+│   │   └── tag.py      # /tag (v3.5.0+)
 │   └── views/          # Discord UI 元件
 │       ├── base.py
 │       ├── search_view.py
@@ -141,9 +174,10 @@ HentaiFetcher/
 │       ├── random_view.py
 │       ├── download_view.py
 │       ├── list_view.py
+│       ├── delete_view.py  # DeleteConfirmView (v4.1.0+)
+│       ├── user_view.py    # UserListView (v4.0.0+)
 │       └── helpers.py
 └── memory-bank/        # 專案文件
-    └── archived-scripts/  # 歸檔腳本 (Phase 8/9)
 ```
 
 ## Future Considerations (未來考量)

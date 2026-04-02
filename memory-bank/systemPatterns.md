@@ -39,20 +39,23 @@
 │              HentaiFetcher (Docker Container)            │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐  │
 │  │ Discord Bot │──│ Download    │──│ PDF Converter   │  │
-│  │ (discord.py)│  │ Queue       │  │ (img2pdf)       │  │
+│  │ (discord.py)│  │ Queue       │  │ (分批+線性化)    │  │
 │  └─────────────┘  └──────┬──────┘  └────────┬────────┘  │
 │                          │                   │          │
-│                          ▼                   ▼          │
-│                   ┌─────────────┐    ┌─────────────┐    │
-│                   │ gallery-dl  │    │ metadata    │    │
-│                   │ (下載核心)   │    │ generation  │    │
-│                   └─────────────┘    └─────────────┘    │
+│                    ┌─────┴─────┐       ┌─────────────┐  │
+│                    │           │       │ metadata    │  │
+│              ┌─────┴───┐ ┌────┴────┐  │ generation  │  │
+│              │gallery-dl│ │nhentai  │  └─────────────┘  │
+│              │(其他站)  │ │direct   │                   │
+│              └─────────┘ │(curl_cffi│                   │
+│                          │+aria2c) │                   │
+│                          └─────────┘                   │
 └─────────────────────────────────────────────────────────┘
                           │
                           ▼
 ┌─────────────────────────────────────────────────────────┐
 │                   Synology NAS                           │
-│  /volume1/docker/HentaiFetcher/downloads/ (366 items)   │
+│  /volume3/docker/HentaiFetcher/downloads/               │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -124,6 +127,7 @@ HentaiFetcher/
 ├── Dockerfile          # Docker 映像定義
 ├── docker-compose.yml  # Docker Compose 設定
 ├── .env                # 環境變數 (DISCORD_TOKEN)
+├── .dockerignore       # Docker build 排除清單
 ├── .github/            # GitHub 設定
 │   └── copilot-instructions.md  # Vibe Coding Agent Protocols
 │
@@ -144,7 +148,8 @@ HentaiFetcher/
 │
 ├── services/           # 服務層 (v3.4.0+)
 │   ├── __init__.py
-│   ├── nhentai_api.py  # nhentai API 互動
+│   ├── nhentai_api.py  # nhentai 網頁抓取 (curl_cffi, API已死)
+│   ├── jable_scraper.py    # Jable.tv 影片資訊抓取
 │   ├── metadata_service.py # Metadata 解析與生成
 │   ├── index_service.py    # 索引管理與搜尋
 │   └── tag_translator.py   # Tag 翻譯服務 (v3.5.0+)
@@ -181,8 +186,12 @@ HentaiFetcher/
 │   ├── gallery-dl.conf # gallery-dl 設定
 │   └── bot.log         # 日誌檔案
 ├── downloads/          # 最終輸出 (PDF + metadata)
-├── imported/           # 舊版遷移資料 (待清理)
+├── imported/           # 舊版遷移資料 (96+ 項目，待清理)
 ├── temp/               # 暫存下載檔案
+├── tampermonkey/       # Tampermonkey 使用者腳本
+│   ├── nhentai.user.js # nhentai 頁面輔助腳本
+│   └── nhentai-page.html
+├── nHentai-Auto-Importer/ # 舊版 Eagle 插件 (已廢棄，待清理)
 │
 ├── # --- 開發/遷移工具 (根目錄，非核心功能) ---
 ├── migrate_existing_downloads.py  # v4.0.0 初始化腳本

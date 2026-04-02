@@ -27,6 +27,7 @@ from core.batch_manager import (
 from core.download_processor import DownloadProcessor
 from utils.helpers import create_progress_bar
 from services.nhentai_api import get_nhentai_page_count
+from services.jable_scraper import is_jable_url, extract_jable_video_id, fetch_jable_metadata
 
 
 class DownloadWorker(threading.Thread):
@@ -82,6 +83,7 @@ class DownloadWorker(threading.Thread):
                 pages = 0
                 title = ""
                 media_id = ""
+                gallery_id = ""
                 current_gallery_id = None
                 cancel_event = None
                 match = re.search(r'/g/(\d+)', url)
@@ -100,6 +102,30 @@ class DownloadWorker(threading.Thread):
                             self.bot.loop
                         )
                         start_msg_id = future.result(timeout=10)
+                
+                elif is_jable_url(url):
+                    # ── Jable.tv URL ──
+                    video_id = extract_jable_video_id(url)
+                    current_gallery_id = video_id
+                    gallery_id = video_id
+                    
+                    # 註冊取消事件
+                    cancel_event = register_cancel_event(video_id)
+                    
+                    # 抓取 jable.tv 頁面資料（標題、觀看數、愛心數）
+                    jable_info = fetch_jable_metadata(url)
+                    title = jable_info.get('title') or video_id
+                    jable_views = jable_info.get('views', 0)
+                    jable_likes = jable_info.get('likes', 0)
+                    
+                    # 發送 Jable 開始下載訊息
+                    future = asyncio.run_coroutine_threadsafe(
+                        self.send_jable_start_message(
+                            channel_id, video_id, title, jable_views, jable_likes
+                        ),
+                        self.bot.loop
+                    )
+                    start_msg_id = future.result(timeout=10)
                 
                 # 檢查是否在開始前就被取消
                 if current_gallery_id and is_cancelled(current_gallery_id):
@@ -190,44 +216,26 @@ class DownloadWorker(threading.Thread):
         
         while not stop_event.is_set():
             try:
-                # 根據模式調整檢查間隔
-                check_interval = 1 if pdf_mode else PROGRESS_UPDATE_INTERVAL
+                # 統一使用 PROGRESS_UPDATE_INTERVAL 作為檢查間隔
+                check_interval = PROGRESS_UPDATE_INTERVAL
                 
                 # 等待一段時間
                 if stop_event.wait(timeout=check_interval):
                     break  # 收到停止信號
                 
-                # 檢查是否在 PDF 轉換階段
+                # 檢查是否在 PDF 轉換階段 — 只顯示靜態訊息，不顯示進度條
                 if processor.pdf_converting:
                     pdf_mode = True
-                    pdf_progress = processor.pdf_progress
                     
-                    # 記錄 PDF 開始時間
-                    if pdf_start_time is None:
+                    if not pdf_start_time:
                         pdf_start_time = time.time()
-                    
-                    if pdf_progress != last_pdf_progress:
-                        last_pdf_progress = pdf_progress
-                        
-                        # 計算 PDF 預估剩餘時間
-                        pdf_eta_str = "計算中..."
-                        if pdf_progress > 0:
-                            pdf_elapsed = time.time() - pdf_start_time
-                            pdf_eta_seconds = (pdf_elapsed / pdf_progress) * (100 - pdf_progress)
-                            if pdf_eta_seconds >= 60:
-                                pdf_eta_str = f"{int(pdf_eta_seconds // 60)}分{int(pdf_eta_seconds % 60)}秒"
-                            else:
-                                pdf_eta_str = f"{int(pdf_eta_seconds)}秒"
-                        
-                        # 顯示 PDF 轉換進度
-                        pdf_bar = create_progress_bar(pdf_progress, 100)
-                        # 下載進度條保持 100%
+                        # 只在進入 PDF 模式時發送一次訊息
                         download_bar = create_progress_bar(total_pages, total_pages)
-                        
                         asyncio.run_coroutine_threadsafe(
-                            self.update_pdf_progress_message(
-                                channel_id, message_id, 
-                                pdf_progress, pdf_bar, download_bar, total_pages, title, pdf_eta_str
+                            self.update_progress_message(
+                                channel_id, message_id,
+                                total_pages, total_pages,
+                                download_bar, "製作 PDF 中...", title
                             ),
                             self.bot.loop
                         )
@@ -437,7 +445,37 @@ class DownloadWorker(threading.Thread):
         except Exception as e:
             logger.error(f"發送開始訊息失敗: {e}")
         return None
-    
+
+    async def send_jable_start_message(
+        self, channel_id: int, video_id: str, title: str,
+        views: int = 0, likes: int = 0
+    ) -> int:
+        """
+        發送 jable.tv 開始下載訊息（含中文標題、觀看數、愛心數）
+
+        Returns:
+            訊息 ID，失敗時返回 None
+        """
+        try:
+            channel = self.bot.get_channel(channel_id)
+            if channel:
+                views_str = f"{views:,}" if views else "—"
+                likes_str = f"{likes:,}" if likes else "—"
+
+                from bot.views import DownloadProgressView
+                view = DownloadProgressView(gallery_id=video_id, title=title)
+
+                msg = await channel.send(
+                    f"🔄 開始下載 **{video_id}** (Jable.tv)\n"
+                    f"📖 {title}\n"
+                    f"👁 {views_str}　❤️ {likes_str}",
+                    view=view
+                )
+                return msg.id
+        except Exception as e:
+            logger.error(f"發送 Jable 開始訊息失敗: {e}")
+        return None
+
     async def update_status_reaction(self, channel_id: int, message_id: int, success: bool):
         """更新狀態訊息的表情：添加 ✅ 或 ❌（已不再使用，保留兼容性）"""
         if not message_id:

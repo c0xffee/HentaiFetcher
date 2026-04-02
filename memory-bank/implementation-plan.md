@@ -662,7 +662,7 @@ managed in downloads/ folder only.
 
 ---
 
-## �️ Phase 10: Delete Command (刪除指令) - 進行中
+## ⚙️ Phase 10: Delete Command (刪除指令) v4.1.0 - ✅ 已完成
 > 新增 /del 指令，允許管理員刪除指定本本
 
 ### Background (背景)
@@ -702,11 +702,11 @@ managed in downloads/ folder only.
 - [x] 修改 `core/permission_manager.py` - 將 'del' 加入 admin_only_commands
 - **驗收標準**: ✅ 非管理員執行 /del 時顯示權限不足訊息
 
-### Step 10.5: 測試與文件更新 [ ]
-- [ ] Discord 實測 /del 指令
-- [ ] 更新 Memory Bank 文件
-- [ ] Git 提交
-- **驗收標準**: 功能完整可用，文件同步更新
+### Step 10.5: 測試與文件更新 ✅
+- [x] Discord 實測 /del 指令
+- [x] 更新 Memory Bank 文件
+- [x] Git 提交
+- **驗收標準**: ✅ 功能完整可用，文件同步更新
 
 ---
 
@@ -760,4 +760,63 @@ managed in downloads/ folder only.
 
 ---
 
+## 🔓 Phase 12: nhentai CF Bypass & Direct Download (nhentai 直接下載) v4.1.2 - ✅ 已完成
+> nhentai API 完全失效，改用 curl_cffi 網頁抓取 + aria2c 直接下載
+
+### Background (背景)
+- **發現時間**: 2026-04-03
+- **問題描述**: nhentai API (`/api/gallery/`) 對所有請求回傳 404 HTML，gallery-dl nhentai extractor 也失效
+- **根本原因**: nhentai API endpoint 完全關閉（非 Cloudflare 問題）
+- **解決方案**: curl_cffi 模擬 Chrome TLS 指紋存取 gallery 網頁，從嵌入的 SSR JSON 提取完整資料
+
+### Step 12.1: nhentai_api.py 完整重寫 ✅
+- [x] 新增 `_get_cffi_session()` - Chrome131 TLS 指紋 session
+- [x] 新增 `_fetch_gallery_data()` - 網頁抓取 + SSR JSON 提取
+- [x] 新增 `_get_gallery_data()` - 快取層
+- [x] 重寫 5 個公開函數 (verify, page_count, extra_info, cover, first_page)
+- [x] 新增 CDN 常數 (`NHENTAI_IMAGE_CDNS`, `NHENTAI_THUMB_CDNS`)
+- [x] `NOT_FOUND` sentinel 處理不存在的 gallery
+
+### Step 12.2: download_processor.py nhentai 直接下載 ✅
+- [x] 新增 `download_nhentai_direct()` - 直接下載方法
+- [x] Docker: aria2c 多線程下載，CDN fallback 機制
+- [x] Windows: curl_cffi 逐頁下載，每頁嘗試所有 CDN
+- [x] `process()` 中 nhentai URL 跳過 gallery-dl 直接走 direct download
+
+### Step 12.3: 進度條與 UX 優化 ✅
+- [x] `PROGRESS_UPDATE_INTERVAL` 3s → 0.5s
+- [x] `SECONDS_PER_PAGE` 3.6s → 0.5s
+- [x] 移除 PDF 進度條（改為靜態訊息）
+- [x] 完成訊息加入 PDF 檔案大小 (`💾 15.5MB`)
+
+### Step 12.4: Dockerfile & 部署 ✅
+- [x] Dockerfile 加入 `curl_cffi>=0.7.0`
+- [x] 新增 `.dockerignore`
+- [x] 部署至 NAS 並驗證
+
+---
+
 ## 📝 Changelog Summary
+
+### 2026-04-03 (v4.1.2) 🔧 nhentai 直接下載 + 進度優化
+- **feat: nhentai 繞過 gallery-dl 直接下載**
+  - nhentai API 已死，gallery-dl nhentai extractor 也失效
+  - 使用 curl_cffi (Chrome131 TLS 指紋) 抓取 gallery 網頁嵌入 JSON
+  - 新增 `download_nhentai_direct()` - aria2c/curl_cffi 下載圖片
+  - nhentai URL 直接走 direct download，不再嘗試 gallery-dl
+- **feat: CDN 常數統一管理**
+  - `NHENTAI_IMAGE_CDNS` / `NHENTAI_THUMB_CDNS` 定義於 nhentai_api.py
+  - 所有引用處統一使用常數，改 CDN 只需改一處
+  - aria2c Docker 路徑加入 CDN fallback 機制
+- **feat: 完成訊息顯示 PDF 檔案大小**
+  - 格式：`📄 39頁 ⏱️ 17.7秒 💾 52.3MB`
+  - 自動選擇 KB/MB/GB 單位
+- **fix: 下載進度條優化**
+  - `PROGRESS_UPDATE_INTERVAL` 從 3 秒改為 0.5 秒
+  - `SECONDS_PER_PAGE` 從 3.6 秒改為 0.5 秒（配合直接下載速度）
+  - 移除 PDF 進度條（改為靜態「製作 PDF 中...」訊息）
+  - PDF 完成後確保顯示 100%
+- **refactor: services/nhentai_api.py 完整重寫**
+  - curl_cffi 主要方法 + 舊 API fallback
+  - 封面下載加入副檔名猜測 fallback
+- **infra: 新增 .dockerignore，Dockerfile 加入 curl_cffi**

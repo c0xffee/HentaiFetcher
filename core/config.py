@@ -50,8 +50,8 @@ logging.basicConfig(
 logger = logging.getLogger('HentaiFetcher')
 
 # ==================== 進度條設定 ====================
-PROGRESS_UPDATE_INTERVAL = 3  # 每 3 秒更新一次進度
-SECONDS_PER_PAGE = 3.6  # 預估每頁下載時間（實測平均值）
+PROGRESS_UPDATE_INTERVAL = 0.5  # 每 0.5 秒更新一次進度
+SECONDS_PER_PAGE = 0.5  # 預估每頁下載時間（直接下載 + aria2c 並行）
 PROGRESS_BAR_WIDTH = 15  # 進度條寬度（格數）
 
 # ==================== PDF Web 存取設定 ====================

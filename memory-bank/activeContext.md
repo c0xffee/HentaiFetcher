@@ -1,21 +1,45 @@
 # Active Context
 
 ## Current Focus (目前焦點)
-- ✅ **Phase 7: User Permission & Tracking (用戶權限與追蹤) v4.0.0** - 已完成
-- ✅ **Phase 8: Eagle Reverse Migration (Eagle 反向遷移)** - 已完成
-- ✅ **Phase 9: Complete Eagle Removal (完全移除 Eagle 功能)** - 已完成
-- 🔄 **Phase 10: Delete Command (刪除指令) v4.1.0** - 進行中
-  - 📋 **目標**: 新增 /del 指令允許管理員刪除本本
-  - 🎯 **範圍**: /del 指令 + DeleteConfirmView 確認對話框
-  - 🔐 **權限**: 使用現有 admin 權限系統
-  - ⚠️ **安全**: 確認對話框防止誤刪
+- ✅ **Phase 7: User Permission & Tracking v4.0.0** - 已完成
+- ✅ **Phase 8: Eagle Reverse Migration** - 已完成
+- ✅ **Phase 9: Complete Eagle Removal** - 已完成
+- ✅ **Phase 10: Delete Command v4.1.0** - 已完成
+- ✅ **Phase 11: PDF Batch Processing v4.1.1** - 已完成
+- ✅ **Phase 12: nhentai Direct Download v4.1.2** - 已完成
+- 🔄 **當前版本**: v4.1.2
 
-## ⚠️ 待清理項目 (2026-02-05 Memory Bank 總體檢發現)
-- [ ] **imported/ 資料夾**: 仍有 31 個項目未遷移/清理（原始記錄與實際不符）
-- [ ] **nHentai-Auto-Importer/** 資料夾: 仍存在於專案中，考慮是否刪除或加入 .gitignore
-- [ ] **filelist.txt**: 嚴重過時，應更新或刪除
+## ⚠️ 待清理項目
+- [ ] **imported/ 資料夾**: 仍有 96+ 個項目未清理
+- [ ] **nHentai-Auto-Importer/**: 舊版 Eagle 插件，考慮刪除或加入 .gitignore
+- [ ] **docker-compose.yml**: 仍掛載 imports-index.json（已不使用）
+- [ ] **filelist.txt**: 嚴重過時，應刪除
 
 ## Recent Changes (最近更動)
+- [x] 2026-04-03 **Phase 12: nhentai 直接下載 v4.1.2**
+  - **問題**: nhentai API 完全失效，gallery-dl nhentai extractor 也失效
+  - **解決方案**:
+    - 完整重寫 `services/nhentai_api.py` - curl_cffi Chrome131 TLS 指紋
+    - 從 gallery 網頁嵌入的 `<script>` SSR JSON 提取完整資料
+    - 新增 `download_nhentai_direct()` - aria2c/curl_cffi 直接下載
+    - nhentai URL 跳過 gallery-dl，直接走 direct download
+  - **CDN 統一管理**:
+    - `NHENTAI_IMAGE_CDNS` = `['i.nhentai.net', 'i2.nhentai.net', 'i3.nhentai.net', 'i4.nhentai.net']`
+    - `NHENTAI_THUMB_CDNS` = `['t.nhentai.net', 't2.nhentai.net', 't3.nhentai.net', 't4.nhentai.net']`
+    - aria2c Docker 路徑加入 CDN fallback
+  - **進度條優化**:
+    - `PROGRESS_UPDATE_INTERVAL` 3s → 0.5s
+    - `SECONDS_PER_PAGE` 3.6s → 0.5s
+    - 移除 PDF 進度條（改為靜態「製作 PDF 中...」訊息）
+  - **完成訊息加入 PDF 檔案大小** (`💾 15.5MB`)
+  - **部署**: Dockerfile 加入 curl_cffi，新增 .dockerignore，已部署至 NAS
+  - **修改檔案**:
+    - 重寫: `services/nhentai_api.py`
+    - 修改: `core/download_processor.py`, `core/download_worker.py`, `core/config.py`
+    - 修改: `bot/bot.py` (CF_BLOCKED 處理)
+    - 新增: `.dockerignore`
+    - 修改: `Dockerfile` (curl_cffi)
+
 - [x] 2026-03-04 **Phase 11: PDF 分批處理優化 v4.1.1**
   - **問題背景**: 605 頁本本導致記憶體爆掉，NAS 崩潰，Discord Bot 斷線
   - **根本原因**: 

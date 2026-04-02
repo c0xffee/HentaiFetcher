@@ -13,13 +13,16 @@
 ## Success Metrics (成功定義)
 - MVP 關鍵功能：
   - [x] Discord Bot 接收 `/dl <url>` 斜線指令
-  - [x] 支援 nhentai、e-hentai、hitomi 等網站
+  - [x] 支援 nhentai (curl_cffi 直接下載)、jable.tv、e-hentai、hitomi 等網站
   - [x] 自動下載並轉換為 PDF
   - [x] PDF 線性化 (Fast Web View)
   - [x] 生成標準化的 metadata.json
   - [x] 自動清理原始圖片節省空間
   - [x] Discord UI 互動元件 (View/Button/Select)
   - [x] 多用戶權限與下載者追蹤 (v4.0.0)
+  - [x] 管理員刪除指令 /del (v4.1.0)
+  - [x] PDF 分批處理避免記憶體爆掉 (v4.1.1)
+  - [x] nhentai 直接下載繞過失效 API (v4.1.2)
 
 ## User Stories (使用者故事)
 
@@ -37,6 +40,7 @@
 ### Owner 專屬功能 (v4.1.0 New)
 - 作為 **管理員 (Admin)**，我想要 **使用 /del 指令刪除任意本本**，以便 **清理不需要的收藏**。
 - 作為 **管理員**，我想要 **刪除前看到確認對話框**，以便 **防止手殘誤刪**。
+- 作為 **一般用戶**，我 **無法執行 /del 指令**，以便 **保護收藏庫安全**。
 
 ## Design Principles (設計原則)
 - **Zero Config**: 用戶不需要進入 NAS 後台設定。

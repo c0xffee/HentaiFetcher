@@ -19,7 +19,6 @@ from .metadata_service import (
 )
 
 from .index_service import (
-    quick_reindex,
     check_already_downloaded,
     get_all_downloads_items,
     find_item_by_id,
@@ -41,7 +40,6 @@ __all__ = [
     'create_eagle_metadata',
     'find_info_json',
     # index_service
-    'quick_reindex',
     'check_already_downloaded',
     'get_all_downloads_items',
     'find_item_by_id',

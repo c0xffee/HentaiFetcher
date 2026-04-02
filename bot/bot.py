@@ -318,6 +318,9 @@ class HentaiFetcherBot(commands.Bot):
                 is_valid, info = verify_nhentai_url(gallery_id)
                 
                 if is_valid:
+                    if info == "__CF_BLOCKED__":
+                        logger.warning(f"API 驗證被 Cloudflare 擋住，仍嘗試下載: {gallery_id}")
+                        info = f"#{gallery_id} (未驗證)"
                     valid_urls.append((url, gallery_id, info))
                 else:
                     invalid_urls.append((gallery_id, info))

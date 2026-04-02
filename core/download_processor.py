@@ -23,7 +23,11 @@ from core.config import (
 )
 from utils.helpers import sanitize_filename, find_images
 from services.metadata_service import parse_gallery_dl_info, create_eagle_metadata, find_info_json
-from services.nhentai_api import fetch_nhentai_extra_info
+from services.nhentai_api import fetch_nhentai_extra_info, _get_gallery_data, _get_download_fn, NHENTAI_IMAGE_CDNS
+from services.jable_scraper import (
+    is_jable_url, fetch_jable_metadata, extract_jable_video_id,
+    extract_jav_code, fetch_jable_by_jav_code
+)
 
 
 class DownloadProcessor:
@@ -83,6 +87,151 @@ class DownloadProcessor:
                 await self.message_callback(message)
             except Exception as e:
                 logger.warning(f"無法發送狀態訊息: {e}")
+    
+    def _is_nhentai_url(self) -> bool:
+        """檢查是否為 nhentai URL"""
+        return 'nhentai.net' in self.url
+    
+    def _extract_gallery_id(self) -> Optional[str]:
+        """從 URL 提取 nhentai gallery ID"""
+        m = re.search(r'/g/(\d+)', self.url)
+        return m.group(1) if m else None
+    
+    def download_nhentai_direct(self) -> bool:
+        """
+        繞過 gallery-dl，直接用 curl_cffi 取得圖片 URL 後用 aria2c 下載
+        
+        當 gallery-dl 的 nhentai extractor 被擋時使用此方法。
+        利用從網頁 HTML 提取的嵌入 JSON 取得所有圖片路徑，
+        再透過 aria2c 多線程下載。
+        
+        Returns:
+            成功返回 True，失敗返回 False
+        """
+        gallery_id = self._extract_gallery_id()
+        if not gallery_id:
+            logger.error(f"無法從 URL 提取 gallery ID: {self.url}")
+            return False
+        
+        print(f"[NHENTAI-DIRECT] 啟用直接下載模式: gallery={gallery_id}", flush=True)
+        
+        # 取得 gallery 資料（已快取）
+        data = _get_gallery_data(gallery_id)
+        if not data or not isinstance(data, dict):
+            logger.error(f"[NHENTAI-DIRECT] 無法取得 gallery 資料: {gallery_id}")
+            return False
+        
+        pages = data.get('pages', [])
+        media_id = str(data.get('media_id', ''))
+        
+        if not pages or not media_id:
+            logger.error(f"[NHENTAI-DIRECT] 缺少頁面資料: pages={len(pages)}, media_id={media_id}")
+            return False
+        
+        print(f"[NHENTAI-DIRECT] 取得 {len(pages)} 頁, media_id={media_id}", flush=True)
+        
+        # 建立暫存目錄（若尚未建立）
+        if not self.temp_path:
+            self.temp_path = TEMP_DIR / f"dl_{int(time.time() * 1000)}"
+        self.temp_path.mkdir(parents=True, exist_ok=True)
+        
+        # 儲存 metadata（供後續 PDF 生成使用）
+        metadata_file = self.temp_path / "gallery_metadata.json"
+        with open(metadata_file, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        print(f"[NHENTAI-DIRECT] Metadata 已儲存: {metadata_file}", flush=True)
+        
+        # 建立圖片 URL 列表（使用統一 CDN 常數）
+        image_urls = []
+        for page in pages:
+            page_path = page.get('path', '')
+            if page_path:
+                url = f"https://{NHENTAI_IMAGE_CDNS[0]}/{page_path}"
+                image_urls.append(url)
+        
+        if not image_urls:
+            logger.error("[NHENTAI-DIRECT] 無法生成圖片 URL")
+            return False
+        
+        print(f"[NHENTAI-DIRECT] 生成 {len(image_urls)} 個圖片 URL", flush=True)
+        
+        if IS_DOCKER:
+            # Docker 環境：寫入 URL 列表檔後用 aria2c 下載，失敗時嘗試下一個 CDN
+            for cdn_index, cdn_host in enumerate(NHENTAI_IMAGE_CDNS):
+                url_list_file = self.temp_path / "urls.txt"
+                with open(url_list_file, 'w') as f:
+                    for page in pages:
+                        page_path = page.get('path', '')
+                        if page_path:
+                            f.write(f"https://{cdn_host}/{page_path}\n")
+                
+                cmd = (
+                    f'aria2c -i "{url_list_file}" -x 8 -s 8 '
+                    f'--user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" '
+                    f'--referer="https://nhentai.net/" '
+                    f'-d "{self.temp_path}" '
+                    f'--max-tries=3 --retry-wait=2'
+                )
+                
+                print(f"[NHENTAI-DIRECT] aria2c CDN={cdn_host} ({cdn_index+1}/{len(NHENTAI_IMAGE_CDNS)})", flush=True)
+                
+                result = subprocess.run(
+                    cmd, shell=True, capture_output=True, text=True, timeout=900
+                )
+                
+                downloaded = find_images(self.temp_path)
+                print(f"[NHENTAI-DIRECT] aria2c 返回碼: {result.returncode}, 已下載: {len(downloaded)}/{len(pages)}", flush=True)
+                
+                if len(downloaded) >= len(pages) * 0.8:
+                    # 下載足夠，成功
+                    break
+                elif cdn_index < len(NHENTAI_IMAGE_CDNS) - 1:
+                    print(f"[NHENTAI-DIRECT] CDN {cdn_host} 下載不足，嘗試下一個 CDN", flush=True)
+                else:
+                    # 最後一個 CDN 也不夠
+                    if len(downloaded) < len(pages) * 0.5:
+                        logger.error(f"[NHENTAI-DIRECT] 所有 CDN 下載不足: {len(downloaded)}/{len(pages)}")
+                        return False
+                    print(f"[NHENTAI-DIRECT] 部分下載成功: {len(downloaded)}/{len(pages)}", flush=True)
+        else:
+            # Windows 環境：用 curl_cffi 逐頁下載，每頁嘗試所有 CDN
+            download_fn = _get_download_fn()
+            downloaded_count = 0
+            
+            for i, url in enumerate(image_urls):
+                if self.is_cancelled():
+                    return False
+                
+                filename = url.split('/')[-1]
+                dest = self.temp_path / filename
+                
+                success = False
+                for host in NHENTAI_IMAGE_CDNS:
+                    try:
+                        cdn_url = f"https://{host}/{pages[i].get('path', '')}"
+                        resp = download_fn(cdn_url, timeout=30)
+                        if resp.status_code == 200 and len(resp.content) > 1000:
+                            with open(dest, 'wb') as f:
+                                f.write(resp.content)
+                            downloaded_count += 1
+                            success = True
+                            break
+                    except Exception:
+                        continue
+                
+                if not success:
+                    logger.warning(f"[NHENTAI-DIRECT] 第 {i+1} 頁下載失敗")
+            
+            print(f"[NHENTAI-DIRECT] 下載完成: {downloaded_count}/{len(pages)}", flush=True)
+            if downloaded_count < len(pages) * 0.5:
+                return False
+        
+        # 清理 URL 列表檔
+        url_list = self.temp_path / "urls.txt"
+        if url_list.exists():
+            url_list.unlink()
+        
+        return True
     
     def download_with_gallery_dl(self) -> bool:
         """
@@ -306,6 +455,8 @@ class DownloadProcessor:
                 batch_size=200  # 每批 200 張，測試穩定且效率高
             )
             
+            # PDF 轉換完成
+            self.pdf_progress = 100
             self.pdf_converting = False
             
             if success:
@@ -322,6 +473,91 @@ class DownloadProcessor:
             self.pdf_converting = False
             return False
     
+    def _process_jable_video(self, start_time: float) -> tuple:
+        """
+        處理 jable.tv 影片下載結果（無 PDF 轉換）
+
+        gallery-dl 對 jable.tv 下載影片檔 (.mp4/.ts/.m3u8)，
+        需要另行處理而非走圖片 → PDF 流程。
+
+        Returns:
+            (成功狀態, 結果訊息)
+        """
+        VIDEO_EXTENSIONS = {'.mp4', '.ts', '.m4v', '.mkv', '.webm', '.avi', '.flv'}
+
+        # 找所有影片檔
+        video_files = [
+            f for f in self.temp_path.rglob('*')
+            if f.is_file()
+            and f.suffix.lower() in VIDEO_EXTENSIONS
+            and not f.name.endswith('.part')
+        ]
+
+        elapsed = time.time() - start_time
+
+        if not video_files:
+            # 列出實際下載的檔案供除錯
+            all_files = [str(f) for f in self.temp_path.rglob('*') if f.is_file()]
+            print(f"[JABLE] 目錄檔案: {all_files[:20]}", flush=True)
+            return False, (
+                f"❌ Jable 下載失敗：找不到影片檔\n"
+                f"🔗 {self.url}\n"
+                f"⏱️ 耗時: {elapsed:.1f}s"
+            )
+
+        # 抓取頁面 metadata（標題/觀看數/愛心數）
+        jable_info = fetch_jable_metadata(self.url)
+        video_id = extract_jable_video_id(self.url)
+        title = jable_info.get('title') or video_id
+        views = jable_info.get('views', 0)
+        likes = jable_info.get('likes', 0)
+        safe_title = sanitize_filename(title)
+
+        # 建立輸出目錄（以影片 ID 命名）
+        self.output_path = DOWNLOAD_DIR / video_id
+        if self.output_path.exists():
+            self.output_path = DOWNLOAD_DIR / f"{video_id}_{int(time.time())}"
+        self.output_path.mkdir(parents=True, exist_ok=True)
+
+        # 移動影片檔到輸出目錄
+        for vf in video_files:
+            dest = self.output_path / vf.name
+            shutil.move(str(vf), str(dest))
+            logger.info(f"[Jable] 影片已移動: {dest.name}")
+
+        # 清理暫存目錄
+        if self.temp_path and self.temp_path.exists():
+            shutil.rmtree(self.temp_path, ignore_errors=True)
+
+        # 儲存簡易 metadata
+        meta = {
+            'title': title,
+            'url': self.url,
+            'video_id': video_id,
+            'views': views,
+            'likes': likes,
+            'type': 'video',
+            'source': 'jable.tv',
+        }
+        if self.downloader:
+            meta['downloaded_by'] = self.downloader
+        with open(self.output_path / 'metadata.json', 'w', encoding='utf-8') as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+
+        elapsed_str = (
+            f"{int(elapsed // 60)}分{int(elapsed % 60)}秒"
+            if elapsed >= 60 else f"{elapsed:.1f}秒"
+        )
+        views_str = f"{views:,}" if views else "—"
+        likes_str = f"{likes:,}" if likes else "—"
+
+        return True, (
+            f"✅ 完成: **{safe_title}**\n"
+            f"🎬 影片 {len(video_files)} 個　"
+            f"👁 {views_str}　❤️ {likes_str}　⏱️ {elapsed_str}\n"
+            f"📁 {self.output_path}"
+        )
+
     def process(self) -> tuple:
         """
         執行完整的下載處理流程
@@ -339,10 +575,21 @@ class DownloadProcessor:
             # 步驟 1: 下載
             logger.info(f"開始下載: {self.url}")
             print(f"[PROCESS] 開始下載: {self.url}", flush=True)
-            if not self.download_with_gallery_dl():
+            
+            # nhentai 直接使用 direct download（gallery-dl 的 nhentai API 已失效）
+            if self._is_nhentai_url():
+                print(f"[PROCESS] nhentai URL，使用直接下載...", flush=True)
+                if not self.download_nhentai_direct():
+                    if self.is_cancelled():
+                        return False, "🚫 下載已取消"
+                    error_detail = self.last_error if self.last_error else "nhentai 直接下載失敗"
+                    elapsed = time.time() - start_time
+                    return False, f"❌ 下載失敗\n🔗 {self.url}\n⏱️ 耗時: {elapsed:.1f}s\n\n{error_detail}"
+            elif not self.download_with_gallery_dl():
                 # 再次檢查是否被取消
                 if self.is_cancelled():
                     return False, "🚫 下載已取消"
+                
                 error_detail = self.last_error if self.last_error else "未知原因"
                 elapsed = time.time() - start_time
                 return False, f"❌ 下載失敗\n🔗 {self.url}\n⏱️ 耗時: {elapsed:.1f}s\n\n{error_detail}"
@@ -358,14 +605,20 @@ class DownloadProcessor:
             print(f"[PROCESS] 找到 {len(images)} 張圖片", flush=True)
             
             if not images:
-                # 列出目錄內容以便除錯
-                try:
-                    all_files = list(self.temp_path.rglob('*'))
-                    print(f"[DEBUG] 目錄內所有檔案: {[str(f) for f in all_files[:20]]}", flush=True)
-                except Exception as e:
-                    print(f"[DEBUG] 無法列出目錄: {e}", flush=True)
-                elapsed = time.time() - start_time
-                return False, f"❌ 找不到下載的圖片\n🔗 {self.url}\n⏱️ 耗時: {elapsed:.1f}s"
+                # ── Jable.tv 影片處理 ───────────────────────────────
+                if is_jable_url(self.url):
+                    return self._process_jable_video(start_time)
+                # ─────────────────────────────────────────────────────
+                
+                if not images:
+                    # 列出目錄內容以便除錯
+                    try:
+                        all_files = list(self.temp_path.rglob('*'))
+                        print(f"[DEBUG] 目錄內所有檔案: {[str(f) for f in all_files[:20]]}", flush=True)
+                    except Exception as e:
+                        print(f"[DEBUG] 無法列出目錄: {e}", flush=True)
+                    elapsed = time.time() - start_time
+                    return False, f"❌ 找不到下載的圖片\n🔗 {self.url}\n⏱️ 耗時: {elapsed:.1f}s"
             
             logger.info(f"找到 {len(images)} 張圖片")
             
@@ -391,7 +644,33 @@ class DownloadProcessor:
                     title = None
             else:
                 title = None
-            
+
+            # ── Jable.tv 补充：從番號查詢中文標題 + 觀看數/愛心數 ──
+            jable_title = ''
+            jable_views = 0
+            jable_likes = 0
+            jable_url = ''
+            raw_title_for_jav = title or ''
+            jav_code = extract_jav_code(raw_title_for_jav)
+            if not jav_code:
+                # 也嘗試從 URL 提取（不常見但保险）
+                match_url = re.search(r'/g/(\d+)', self.url)
+                if not match_url:
+                    jav_code = ''
+            if jav_code:
+                logger.info(f"[Jable] 偵測到 JAV 番號: {jav_code}，查詢 jable.tv...")
+                jable_data = fetch_jable_by_jav_code(jav_code)
+                jable_title = jable_data.get('title', '')
+                jable_views = jable_data.get('views', 0)
+                jable_likes = jable_data.get('likes', 0)
+                jable_url = jable_data.get('jable_url', '')
+                if jable_title:
+                    logger.info(f"[Jable] 中文標題: {jable_title}")
+                    title = jable_title          # 用中文標題取代日文標題
+                else:
+                    logger.info(f"[Jable] 未找到中文標題，保留原日文標題")
+            # ─────────────────────────────────────────────────────
+
             # 提取 gallery_id 用於目錄和檔名（避免路徑過長）
             gallery_id_for_path = metadata.get('gallery_id', '') if metadata else ''
             if not gallery_id_for_path:
@@ -468,6 +747,10 @@ class DownloadProcessor:
                     'character': metadata.get('character', []),
                     'language': metadata.get('language', ''),
                     'comments': nhentai_extra.get('comments', []),  # 評論
+                    # Jable.tv 補充資料
+                    'jable_views': jable_views,
+                    'jable_likes': jable_likes,
+                    'jable_url': jable_url,
                 }
             
             eagle_metadata = create_eagle_metadata(
@@ -521,8 +804,30 @@ class DownloadProcessor:
                 from utils.user_display import format_downloader_info
                 downloader_info = f"\n{format_downloader_info(self.downloader)}"
             
+            # Jable.tv 補充資訊顯示
+            jable_suffix = ''
+            if jable_views or jable_likes:
+                views_str = f"{jable_views:,}" if jable_views else "—"
+                likes_str = f"{jable_likes:,}" if jable_likes else "—"
+                jable_suffix = f"\n👁 {views_str}  ❤️ {likes_str}"
+
+            # 計算 PDF 檔案大小
+            pdf_size_str = ""
+            try:
+                pdf_full_path = self.output_path / f"{gallery_id_for_path}.pdf"
+                if pdf_full_path.exists():
+                    size_bytes = pdf_full_path.stat().st_size
+                    if size_bytes >= 1024 * 1024 * 1024:
+                        pdf_size_str = f" 💾 {size_bytes / (1024**3):.1f}GB"
+                    elif size_bytes >= 1024 * 1024:
+                        pdf_size_str = f" 💾 {size_bytes / (1024**2):.1f}MB"
+                    else:
+                        pdf_size_str = f" 💾 {size_bytes / 1024:.0f}KB"
+            except Exception:
+                pass
+
             # 使用純 URL 顯示（避免 markdown 連結被編碼的括號破壞）
-            return True, f"✅ 完成: **{safe_title}**\n📄 {page_count}頁 ⏱️ {elapsed_str}\n📥 {pdf_web_url}\n📁 {output_path_str}{downloader_info}"
+            return True, f"✅ 完成: **{safe_title}**\n📄 {page_count}頁 ⏱️ {elapsed_str}{pdf_size_str}\n📥 {pdf_web_url}\n📁 {output_path_str}{jable_suffix}{downloader_info}"
             
         except Exception as e:
             logger.exception(f"處理過程發生錯誤: {e}")
